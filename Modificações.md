@@ -2,14 +2,15 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
-## 02/12/2026: fotos de mais 21 médicos no agendamento
+## 02/12/2026: fotos de mais 22 médicos no agendamento
 
 - O MCP do Feegow não traz foto de profissional (`listar_profissionais` e `buscar_profissional` devolvem só id, nome e especialidade; o relatório `professionals` volta vazio).
 - As fotos vieram da internet, quase todas do perfil de cada médico na Doctoralia. Foram recortadas em 200×250 no enquadramento das fotos dos oftalmologistas e aprovadas pelo Guilherme antes de entrar.
 - **Ligadas à Clínica Dias pela fonte (14):** Amanda Marques, Ayrton Domingues, Douglas Lourenço Dias, Emanuel Franco, Felipe Ribeiro Maciel, Giovanna Pagung, Humberto Boy, Luis Gustavo Coelho, Marina Arthuso Vita, Monalisa Franco, Sabryna Damasceno, Thamires Nogueira, Tiara de Lima Ribeiro, Vanessa Silveira.
 - **Nome, especialidade e região batem, mas a fonte não cita a clínica (7):** Bruno Nunes Ribeiro, Matheus Sena (o site não confirma o nome completo), Lorena Souza Rodrigues, Rafael Gramigna, Iane Dias Carneiro, Thales Costa Barroso, Vivian Scarlleth. Se algum estiver errado, apague o arquivo e tire o nome da lista `FOTOS`.
-- **Sem foto em lugar nenhum (21):** Carlos Fontel Cal, Ednardo Costa, Eduardo Moreira de Souza, Guerino de Marta, Hallan Trindade, João Estevão Costa, Luiz Carlos Ramalho, Ricardo Barão, Ryann Duarte, Fernanda Pereira Santos, Gabriela Machado, Isabela Carvalhaes, Izadora Lopes, Larissa Gomes, Sheila Silveira, Tainá de Souza, Valéria Campos, Yala Quintão, Zuleide Mendes, Ludmila Perdigão, Patricia Biciati. Continuam com as iniciais até a clínica mandar as fotos.
-- `agenda.js` passou para `?v=4` em todas as páginas.
+- **Dr. Hallan Reis Trindade:** foto de uma matéria do Hospital Márcio Cunha; mesmo rosto do Instagram dele (CRM 80552) e nome bordado no jaleco.
+- **Sem foto em lugar nenhum (20):** Carlos Fontel Cal (no CNES está "Fontes Cal"), Ednardo Costa, Eduardo Moreira de Souza, Guerino de Marta, João Estevão Costa, Luiz Carlos Ramalho, Ricardo Barão, Ryann Duarte, Fernanda Pereira Santos, Gabriela Machado, Isabela Carvalhaes, Izadora Lopes, Larissa Gomes, Sheila Silveira, Tainá de Souza, Valéria Campos, Yala Quintão, Zuleide Mendes, Ludmila Perdigão, Patricia Biciati. Continuam com as iniciais até a clínica mandar as fotos.
+- `agenda.js` passou para `?v=5` em todas as páginas.
 
 ## 23/11/2026: agendamento on-line pelo Feegow (em modo teste)
 
@@ -63,7 +64,7 @@ Para testar sem gravar, use `PERMITIR_AGENDAR=0` (por exemplo, rodando a ponte n
 
 - [x] Marcação real ligada em 23/11.
 - [ ] Decidir se os cartões de desconto entram como opção de pagamento no site.
-- [ ] Fotos dos 21 médicos que ainda aparecem com as iniciais (ver 02/12).
+- [ ] Fotos dos 20 médicos que ainda aparecem com as iniciais (ver 02/12).
 - [ ] Endereço da unidade Timóteo · Portaria I: o Feegow diz "Rua Doutor Tadeu Damásio dos Reis, 450", e o site usa "Rua Cento e Vinte e Oito, 14".
 - [ ] No Feegow, Infectologia, Obstetrícia, Nutrologia, Psicanálise e Psicopedagogia usam a "CONSULTA UROLOGISTA" (3229) como consulta padrão. Por isso ficaram fora do agendamento on-line até a clínica corrigir.
 - [ ] Cinco profissionais sem tratamento (Dr./Dra.) no Feegow.

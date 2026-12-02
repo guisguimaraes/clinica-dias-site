@@ -38,7 +38,7 @@
   var FOTOS = [
     "amanda-marques-rodrigues", "ayrton-domingues-de-souza-neto", "bruno-nunes-ribeiro", "davidson-lourenco-dias",
     "diego-lourenco-dias", "douglas-lourenco-dias", "eduardo-de-abreu-borges", "emanuel-henrique-da-silva-franco",
-    "felipe-ferreira-lopes", "felipe-ribeiro-maciel", "giovanna-bernardes-pagung", "humberto-de-freitas-boy",
+    "felipe-ferreira-lopes", "felipe-ribeiro-maciel", "giovanna-bernardes-pagung", "hallan-reis-trindade", "humberto-de-freitas-boy",
     "iane-dias-carneiro", "lorena-souza-rodrigues", "luis-gustavo-ferreira-coelho", "marina-vieira-arthuso-vita",
     "matheus-philipe-teixeira-de-sena", "monalisa-dos-reis-franco-marques", "rafael-gramigna-de-oliveira-barros",
     "sabryna-damasceno-silveira-pires", "thales-costa-barroso", "thamires-napoleao-nogueira", "tiara-de-lima-ribeiro",
