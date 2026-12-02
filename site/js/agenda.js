@@ -35,7 +35,15 @@
 
   /* Fotos dos médicos: o Feegow não manda foto. Ficam em img/medicos/<nome-sem-acento>.jpg (200 px de largura);
      para pôr a de outro médico, salve o arquivo com esse nome e acrescente o nome aqui. Sem foto, as iniciais. */
-  var FOTOS = ["davidson-lourenco-dias", "diego-lourenco-dias", "eduardo-de-abreu-borges", "felipe-ferreira-lopes"];
+  var FOTOS = [
+    "amanda-marques-rodrigues", "ayrton-domingues-de-souza-neto", "bruno-nunes-ribeiro", "davidson-lourenco-dias",
+    "diego-lourenco-dias", "douglas-lourenco-dias", "eduardo-de-abreu-borges", "emanuel-henrique-da-silva-franco",
+    "felipe-ferreira-lopes", "felipe-ribeiro-maciel", "giovanna-bernardes-pagung", "humberto-de-freitas-boy",
+    "iane-dias-carneiro", "lorena-souza-rodrigues", "luis-gustavo-ferreira-coelho", "marina-vieira-arthuso-vita",
+    "matheus-philipe-teixeira-de-sena", "monalisa-dos-reis-franco-marques", "rafael-gramigna-de-oliveira-barros",
+    "sabryna-damasceno-silveira-pires", "thales-costa-barroso", "thamires-napoleao-nogueira", "tiara-de-lima-ribeiro",
+    "vanessa-oliveira-silveira-azevedo", "vivian-scarlleth-lopes-oliveira"
+  ];
 
   /* O Feegow tem especialidades com os mesmos médicos; na tela fica uma só e a outra vira palavra de busca. */
   var JUNTAR = { 271: 128, 254: 299, 157: 299, 242: 299, 158: 299, 295: 126 };
