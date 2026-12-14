@@ -263,7 +263,7 @@ ul, ol { padding: 0; list-style: none; }
 /* ── rodapé ───────────────────────────── */
 .rodape { padding: 60px var(--gutter) 28px; }
 .rodape::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--faixa); }
-.rodape-colunas { position: relative; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 32px; max-width: var(--largura); margin: 0 auto; padding-bottom: 40px; border-bottom: 1px solid var(--linha-noite); }
+.rodape-colunas { position: relative; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 32px; max-width: var(--largura); margin: 0 auto; padding-bottom: 40px; border-bottom: 1px solid var(--linha-noite); }
 .rodape .marca img { height: 54px; }
 .rodape-colunas p { font-weight: 300; font-size: .95rem; color: var(--sobre-noite); }
 .rodape-colunas a { text-decoration: none; color: #fff; }
@@ -314,6 +314,7 @@ ul, ol { padding: 0; list-style: none; }
   .convenios { grid-template-columns: 1fr 1fr; }
   .dados div, .dados-largo div { grid-template-columns: 1fr; gap: 2px; }
   .rodape-colunas { grid-template-columns: 1fr 1fr; }
+  .rodape-colunas > div:first-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 480px) {
@@ -372,6 +373,8 @@ ul, ol { padding: 0; list-style: none; }
 
 /* grade de cartões quadrados com faixa */
 .cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--linha); border: 1px solid var(--linha); margin-top: 34px; }
+.cartoes.cartoes-duas { grid-template-columns: repeat(2, 1fr); }
+.cartoes-duas .cartao { min-height: 0; }
 .cartao { position: relative; background: var(--branco); padding: 30px 28px; display: grid; gap: 10px; align-content: start; transition: background .3s; grid-template-rows: auto auto auto 1fr auto; min-height: 260px; }
 .cartao::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--faixa); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--saida); }
 .cartao:hover { background: #FFF6EE; }
@@ -407,7 +410,7 @@ ul, ol { padding: 0; list-style: none; }
 @media (max-width: 900px) {
   .pagina-abertura { grid-template-columns: 1fr; }
   .pagina-abertura .abertura-foto { aspect-ratio: 16 / 10; min-height: 0; }
-  .passos, .cartoes { grid-template-columns: 1fr; }
+  .passos, .cartoes, .cartoes.cartoes-duas { grid-template-columns: 1fr; }
   .texto-longo { grid-template-columns: 1fr; gap: 28px; }
   .texto-indice { position: static; }
   .perguntas .resposta { padding-right: 0; }
@@ -623,7 +626,7 @@ ul, ol { padding: 0; list-style: none; }
 .ac-foto { overflow: hidden; aspect-ratio: 16 / 7; margin-bottom: 4px; }
 .ac-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--saida); }
 .ac-marco:hover .ac-foto img { transform: scale(1.04); }
-.ac-unidades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
+.ac-unidades { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 4px; }
 .ac-unidades li { position: relative; overflow: hidden; aspect-ratio: 4 / 3; }
 .ac-unidades img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--saida); }
 .ac-unidades li:hover img { transform: scale(1.06); }

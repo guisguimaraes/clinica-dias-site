@@ -263,6 +263,7 @@
     }).catch(function () {});
     carregandoCat = getJSON("medicos")
       .then(function (j) {
+        tirarFechadas(j);
         if (!j.especialidades || !j.especialidades.length) throw new Error("vazio");
         j.especialidades = agrupar(j.especialidades).sort(function (a, b) {
           return a.nome.localeCompare(b.nome, "pt-BR");
@@ -285,6 +286,19 @@
         carregandoCat = null;
         if (!modal.hidden) render();
       });
+  }
+
+  // Unidades que fecharam: somem da agenda mesmo se o Feegow ainda listar. 1 = Coronel Fabriciano, fechou em 13/12/2026.
+  var FECHADAS = ["1"];
+  function tirarFechadas(j) {
+    FECHADAS.forEach(function (id) { if (j.unidades) delete j.unidades[id]; });
+    j.especialidades = (j.especialidades || []).map(function (e) {
+      e.medicos = (e.medicos || []).map(function (m) {
+        m.unidades = (m.unidades || []).filter(function (u) { return FECHADAS.indexOf(String(u)) < 0; });
+        return m;
+      }).filter(function (m) { return m.unidades.length; });
+      return e;
+    }).filter(function (e) { return e.medicos.length; });
   }
 
   function carregarPrecos() {
@@ -1249,16 +1263,15 @@
   function dadosDemo() {
     var u = {
       0: { nome: "Timóteo · Portaria I", endereco: "Rua Doutor Tadeu Damásio dos Reis, 450, loja 1, Santa Maria" },
-      1: { nome: "Coronel Fabriciano", endereco: "Rua Pedro Nolasco, 107, Centro" },
       8: { nome: "Ipatinga", endereco: "Avenida Brasil, 700, loja 1, Iguaçu" },
     };
     function esp(id, nome, meds) {
       return { id: id, nome: nome, medicos: meds.map(function (m, i) { return { id: id * 10 + i, nome: m[0], unidades: m[1] }; }) };
     }
     return { unidades: u, especialidades: [
-      esp(96, "Cardiologia", [["Dr. Exemplo Cardiologista", [0, 1]], ["Dra. Exemplo Arritmia", [0]]]),
-      esp(227, "Clínica Geral", [["Dra. Exemplo Clínica", [0, 1, 8]]]),
-      esp(126, "Oftalmologia", [["Dr. Exemplo Oftalmo", [0, 1, 8]]]),
+      esp(96, "Cardiologia", [["Dr. Exemplo Cardiologista", [0]], ["Dra. Exemplo Arritmia", [0]]]),
+      esp(227, "Clínica Geral", [["Dra. Exemplo Clínica", [0, 8]]]),
+      esp(126, "Oftalmologia", [["Dr. Exemplo Oftalmo", [0, 8]]]),
     ] };
   }
   function precosDemo() {

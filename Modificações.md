@@ -2,6 +2,15 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
+## 14/12/2026: unidade de Coronel Fabriciano fechou (13/12)
+
+- Saiu de todas as páginas: cartão da home (Unidades), aba e pino do "Como chegar", rodapé das 7 páginas, cartão e FAQ do Atendimento, foto e textos da linha do tempo em A clínica, e as descrições para Google e WhatsApp.
+- Contagens: "três unidades/endereços" virou "duas/dois", e o número de cidades em A clínica foi para 2.
+- `img/og/clinica-dias-compartilhar.jpg`: só o texto foi trocado para "Consultas e exames em Timóteo e Ipatinga. Agende on-line.", na mesma fonte, cor e posição.
+- Agenda: o Feegow ainda lista a unidade 1 (Coronel Fabriciano), sem nenhum médico nela. O `agenda.js` agora tira as unidades da lista `FECHADAS` mesmo que o Feegow ainda as mande. `agenda.js` passou para `?v=6`.
+- A foto da fachada foi para `arquivo/imagens-sem-uso/`. O ponto também saiu de `ferramentas/mapa/desenha.py`.
+- Layout: rodapé com 3 colunas, os cartões do Atendimento em 2 colunas sem altura mínima, e as fotos de "Hoje" em 2 colunas.
+
 ## 02/12/2026: fotos de mais 22 médicos no agendamento
 
 - O MCP do Feegow não traz foto de profissional (`listar_profissionais` e `buscar_profissional` devolvem só id, nome e especialidade; o relatório `professionals` volta vazio).

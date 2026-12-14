@@ -13,7 +13,6 @@ SUPER = 2            # desenha 2x maior e reduz (bordas suaves)
 
 UNIDADES = {
     'timoteo': (-19.54274, -42.62974),
-    'fabriciano': (-19.52960, -42.62390),
     'ipatinga': (-19.47516, -42.54862),
 }
 
