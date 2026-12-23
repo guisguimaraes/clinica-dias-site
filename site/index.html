@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/agenda.css?v=3">
   <script src="js/site.js" defer></script>
-  <script src="js/agenda.js?v=6" defer></script>
+  <script src="js/agenda.js?v=7" defer></script>
+  <script src="js/clarity.js?v=1" defer></script>
   <script src="js/vendor/gsap.min.js" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js" defer></script>
   <script src="js/vendor/SplitText.min.js" defer></script>
@@ -189,7 +190,7 @@
         <h2 id="esp-titulo" class="secao-titulo">Especialidades</h2>
         <p class="secao-nota">29 especialidades médicas e terapêuticas. Toque no nome para ler o que cada uma cuida.</p>
       </header>
-      <ol class="indice" data-especialidades>
+      <ol class="indice" data-especialidades data-clarity-mask="true">
         <li><button type="button">Anestesiologia</button></li>
         <li><button type="button">Cardiologia</button></li>
         <li><button type="button">Cirurgia Vascular</button></li>
@@ -409,7 +410,7 @@
     </section>
   </main>
 
-  <aside class="painel" id="painel" role="dialog" aria-labelledby="painel-titulo" hidden>
+  <aside class="painel" id="painel" role="dialog" aria-labelledby="painel-titulo" data-clarity-mask="true" hidden>
     <button class="painel-fechar" type="button" data-painel-fechar aria-label="Fechar">×</button>
     <p class="sobretitulo">Especialidade</p>
     <h2 id="painel-titulo"></h2>

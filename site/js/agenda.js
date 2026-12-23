@@ -61,6 +61,7 @@
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-labelledby", "ag-titulo");
   modal.hidden = true;
+  modal.setAttribute("data-clarity-mask", "true"); // segunda trava: se o Clarity rodar, não lê nada daqui
   modal.innerHTML =
     '<div class="ag-fundo" data-aclose></div>' +
     '<div class="ag-janela">' +
@@ -404,6 +405,7 @@
   /* ------------------------------------------------------------ abrir e fechar */
 
   function open(trigger) {
+    if (window.cdClarity) window.cdClarity.parar(); // a gravação do Clarity nunca vê o agendamento
     lastTrigger = trigger;
     reset();
     pedidoInicial = { especialidade: trigger && trigger.getAttribute("data-especialidade") };

@@ -40,9 +40,10 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
   # O que o site carrega de fora: three.js e gsap do passeio (jsdelivr), mapa (OpenFreeMap),
-  # avaliações (Google Places) e fotos de quem avaliou (googleusercontent).
+  # avaliações (Google Places), fotos de quem avaliou (googleusercontent) e o Clarity (clarity.ms), que só carrega com aceite.
+  # O clarity.ms fica fora do img-src de propósito: a única imagem dele serve para ligar o visitante à publicidade do Bing.
   # 'unsafe-inline': as páginas têm scripts e estilos no próprio HTML. blob: e wasm: mapa e Draco do passeio.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' data: blob: https://agenda.clinicadias.com https://tiles.openfreemap.org https://places.googleapis.com https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://*.clarity.ms; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' data: blob: https://agenda.clinicadias.com https://tiles.openfreemap.org https://places.googleapis.com https://cdn.jsdelivr.net https://*.clarity.ms; worker-src 'self' blob:; media-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'; upgrade-insecure-requests"
 
   <FilesMatch "\.(webp|png|jpe?g|svg|woff2|mp3|mp4|webm)$">
     Header set Cache-Control "public, max-age=2592000"

@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/agenda.css?v=3">
   <script src="js/site.js" defer></script>
-  <script src="js/agenda.js?v=6" defer></script>
+  <script src="js/agenda.js?v=7" defer></script>
+  <script src="js/clarity.js?v=1" defer></script>
   <script src="js/vendor/gsap.min.js" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js" defer></script>
   <script src="js/vendor/SplitText.min.js" defer></script>
@@ -68,7 +69,7 @@
     <section class="secao privacidade-resumo" aria-labelledby="resumo-titulo">
       <h2 id="resumo-titulo" class="so-leitor">Resumo</h2>
       <ul class="cartoes">
-        <li class="cartao"><span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 9h18 M7 13h5"/></svg></span><p class="rotulo-cartao">No site</p><h3>Só o necessário para marcar</h3><p>O agendamento on-line pede apenas os dados da consulta. O site não usa cookies de publicidade ou análise.</p></li>
+        <li class="cartao"><span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 9h18 M7 13h5"/></svg></span><p class="rotulo-cartao">No site</p><h3>Só o necessário para marcar</h3><p>O agendamento on-line pede apenas os dados da consulta. Os cookies de análise só são usados se você aceitar.</p></li>
         <li class="cartao"><span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z M9 12l2 2 4-4"/></svg></span><p class="rotulo-cartao">No atendimento</p><h3>Dados de saúde protegidos</h3><p>Usados só para o seu cuidado, o prontuário e o convênio. A clínica não vende dados.</p></li>
         <li class="cartao"><span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><p class="rotulo-cartao">Seus direitos</p><h3>Peça acesso ou correção</h3><p>Fale com a clínica pelo (31) 3849-6156 para pedir o que a LGPD garante. <a href="#direitos">Ver direitos</a></p></li>
       </ul>
@@ -78,6 +79,7 @@
       <nav class="texto-indice" aria-label="Nesta página" data-indice>
         <p class="texto-indice-titulo">Nesta página</p>
         <a href="#site">Dados neste site</a>
+        <a href="#analise">Cookies e análise de uso</a>
         <a href="#terceiros">Links para outros serviços</a>
         <a href="#atendimento">Dados no atendimento</a>
         <a href="#compartilhamento">Com quem compartilhamos</a>
@@ -87,15 +89,29 @@
       </nav>
 
       <div class="texto-corpo">
-        <p class="atualizado">Última atualização: 23 de novembro de 2026</p>
+        <p class="atualizado">Última atualização: 23 de dezembro de 2026</p>
 
 
         <section>
           <h2 id="site">Dados neste site</h2>
-          <p>Este site não usa cookies de rastreamento, de publicidade nem ferramentas de análise de audiência.</p>
+          <p>Este site não usa cookies de publicidade. Os cookies de análise só são usados se você aceitar, como explicado em <a href="#analise">Cookies e análise de uso</a>.</p>
           <p>O único lugar do site que pede dados é o agendamento on-line. Para marcar uma consulta, você informa CPF, nome, data de nascimento, celular, sexo e, se quiser, e-mail, e escolhe se a consulta é particular ou pelo convênio. Esses dados vão, por conexão segura, direto para o sistema de agenda e prontuário da Clínica Dias (Feegow), o mesmo usado pela recepção, e servem só para o seu cadastro e a sua consulta. O site não guarda cópia deles.</p>
           <p>Em "Meus agendamentos", o CPF e a data de nascimento confirmam que é você. O acesso fica aberto só no navegador em que você entrou e fecha sozinho depois de 30 minutos sem uso ou quando a aba é fechada. Para evitar que alguém fique testando CPFs de outras pessoas, o número de tentativas é limitado.</p>
           <p>Como em qualquer site, o serviço de hospedagem e os serviços que entregam partes da página (como as bibliotecas do passeio em 3D) podem registrar dados técnicos da conexão, como o endereço IP e o tipo de navegador, para funcionar e se proteger de ataques.</p>
+        </section>
+
+        <section>
+          <h2 id="analise">Cookies e análise de uso</h2>
+          <p>Na primeira visita, o site pergunta se você aceita os cookies. Se você aceitar, ele usa o Microsoft Clarity, uma ferramenta que mostra para a clínica como as páginas são usadas, para corrigir o que atrapalha. Se você recusar ou não responder, nada dele é carregado, e o site funciona do mesmo jeito.</p>
+          <p>Com o seu aceite, o Clarity usa cookies para reconhecer o seu navegador de uma página para outra e em outras visitas, e registra:</p>
+          <ul>
+            <li>as páginas abertas, a rolagem, os movimentos e os cliques. A clínica pode ver isso depois como uma gravação da visita, com os nomes da lista de especialidades escondidos;</li>
+            <li>o tipo de aparelho e de navegador, o site de onde você veio e a região aproximada da conexão.</li>
+          </ul>
+          <p>O agendamento fica de fora. A gravação para quando a janela de agendamento abre, e a página "Meus agendamentos" não tem o Clarity. CPF, nome, data de nascimento, médico e horário da consulta não são enviados para ele.</p>
+          <p>Quem recebe esses dados de uso é a Microsoft, que também pode usá-los para melhorar os próprios produtos e para publicidade, como explica a <a href="https://privacy.microsoft.com/pt-br/privacystatement" target="_blank" rel="noopener">declaração de privacidade da Microsoft</a>. As gravações ficam guardadas por 30 dias. Os dados de cliques e as visitas marcadas pela clínica, por até 9 meses.</p>
+          <p>A base legal é o seu consentimento (artigo 7º, I, da LGPD), e você pode mudar de ideia quando quiser. <span data-cookies-estado aria-live="polite"></span></p>
+          <p><button type="button" class="botao botao-linha" data-cookies-escolha>Mudar minha escolha</button></p>
         </section>
 
         <section>
@@ -127,7 +143,7 @@
 
         <section>
           <h2 id="compartilhamento">Com quem compartilhamos</h2>
-          <p>Os seus dados são compartilhados só quando é necessário para o seu cuidado ou quando a lei exige:</p>
+          <p>Os seus dados de paciente são compartilhados só quando é necessário para o seu cuidado ou quando a lei exige:</p>
           <ul>
             <li>com os profissionais de saúde que participam do seu atendimento;</li>
             <li>com a Feegow, empresa do sistema de agenda e prontuário da clínica, que guarda os dados em nome da Clínica Dias;</li>
@@ -135,6 +151,7 @@
             <li>com a operadora do seu convênio, para autorização e cobrança;</li>
             <li>com autoridades públicas, quando houver obrigação legal ou ordem judicial.</li>
           </ul>
+          <p>Os dados de uso do site só vão para a Microsoft, pelo Clarity, se você aceitar os cookies (veja <a href="#analise">Cookies e análise de uso</a>). Eles não incluem os dados do agendamento.</p>
           <p>A Clínica Dias não vende dados pessoais.</p>
         </section>
 
@@ -153,6 +170,7 @@
             <li>a portabilidade dos dados, nos termos da regulamentação;</li>
             <li>a eliminação de dados tratados com o seu consentimento, quando não houver outra base legal para mantê-los.</li>
           </ul>
+          <p>Para mudar a sua escolha sobre os cookies, use o botão em <a href="#analise">Cookies e análise de uso</a>.</p>
           <p>Alguns pedidos podem ter limites legais. O prontuário, por exemplo, não pode ser apagado antes do prazo de guarda.</p>
         </section>
 

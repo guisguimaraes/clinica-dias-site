@@ -2,6 +2,19 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
+## 23/12/2026: Microsoft Clarity (mapa de calor e gravação das visitas)
+
+- **Projeto:** "Clínica Dias" em clarity.microsoft.com, código `zxon6lgspf`, setor Saúde e Bem-estar. Para esse setor a Microsoft exige termos adicionais (já aceitos): **nenhum dado de saúde pode ir para o Clarity**. As travas abaixo existem por causa disso.
+- **Entra junto com o aviso de cookies**: aviso curto, com a frase padrão de cookies, link para a política de privacidade e os botões "Recusar" e "Aceitar". O Clarity só carrega depois do "Aceitar". A escolha fica no `localStorage` (`cd-cookies`). Arquivos: `site/js/clarity.js` e `site/css/aviso.css` (este só é baixado quando o aviso aparece).
+- **Cookies:** com o aceite, só os dois do Clarity no domínio da clínica (`_clck` e `_clsk`). Publicidade fica negada no `consentv2`, e o `crossorigin="anonymous"` evita um terceiro cookie, da Microsoft.
+- **Agendamento fora da gravação:** o `agenda.js` chama `cdClarity.parar()` ao abrir a janela, e a gravação só volta na próxima página. O Clarity religa sozinho em alguns casos (botão Voltar, muito tempo parado), e o `parar()` cobre isso. A janela também tem `data-clarity-mask`. O `agendamentos.html` **não carrega o `clarity.js`, e não deve carregar**.
+- **Especialidades:** a lista e o painel da home têm `data-clarity-mask`. O nome não é enviado, só a posição do clique.
+- **Passeio 3D:** sem o Clarity, para não pesar.
+- **CSP (`.htaccess`):** `https://*.clarity.ms` entrou no `script-src` e no `connect-src`. No `img-src` não, de propósito: a única imagem dele (`c.gif`) liga o visitante à publicidade do Bing. O navegador registra esse bloqueio no console, e é esperado.
+- **Política de privacidade:** seção nova "Cookies e análise de uso", com a base legal (consentimento) e o botão "Mudar minha escolha". Também mudaram o resumo, "Dados neste site", "Com quem compartilhamos" e "Seus direitos".
+- **Conferido com o Clarity de verdade**, lendo o conteúdo enviado: paciente inventado no modo demonstração (`?demo=1`), internet lenta, botão Voltar com o formulário preenchido e clique em agendar no instante em que o Clarity carrega. Nenhum dado do paciente saiu.
+- `agenda.js` passou para `?v=7` em todas as páginas. Ao mudar o `clarity.js`, aumente o `?v` dele.
+
 ## 14/12/2026: unidade de Coronel Fabriciano fechou (13/12)
 
 - Saiu de todas as páginas: cartão da home (Unidades), aba e pino do "Como chegar", rodapé das 7 páginas, cartão e FAQ do Atendimento, foto e textos da linha do tempo em A clínica, e as descrições para Google e WhatsApp.

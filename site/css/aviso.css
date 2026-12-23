@@ -1,0 +1,23 @@
+/* Aviso de cookies. O js/clarity.js só carrega este arquivo quando o aviso vai aparecer.
+   Discreto de propósito: uma faixa baixa, no canto. O z-index deixa o aviso abaixo do menu (29), do topo (30),
+   do painel das especialidades (40) e da janela de agendar (80). */
+.aviso-cookies {
+  position: fixed; z-index: 28; left: var(--gutter); bottom: 20px; max-width: min(720px, calc(100vw - 2 * var(--gutter)));
+  display: flex; align-items: center; gap: 20px; padding: 12px 12px 12px 18px;
+  background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: 0 10px 30px rgba(43, 65, 97, .14);
+  opacity: 0; transform: translateY(10px); transition: opacity .4s var(--saida), transform .4s var(--saida);
+}
+.aviso-cookies.aberto { opacity: 1; transform: none; }
+.aviso-cookies[hidden] { display: none; }
+.aviso-cookies p { font-size: .92rem; font-weight: 300; line-height: 1.4; color: #2c3550; }
+.aviso-cookies a { color: var(--noite); text-underline-offset: 3px; white-space: nowrap; }
+.aviso-cookies__acoes { display: flex; gap: 8px; flex: none; }
+.aviso-cookies .botao { min-height: 40px; padding: 8px 18px; font-size: .9rem; }
+
+@media (max-width: 620px) {
+  .aviso-cookies { right: var(--gutter); bottom: 12px; display: grid; gap: 10px; padding: 12px 14px 14px; }
+  .aviso-cookies__acoes { display: grid; grid-template-columns: 1fr 1fr; }
+  .aviso-cookies .botao { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .aviso-cookies { transition: none; transform: none; } }
+@media print { .aviso-cookies { display: none; } }
