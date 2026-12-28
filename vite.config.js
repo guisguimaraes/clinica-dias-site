@@ -28,14 +28,16 @@ const vendorCru = {
   },
 };
 
-// Celular recebe a versão com cara de app na página inicial e na de exames, como faz o site/.htaccess na VPS.
+// Celular recebe a versão com cara de app (pasta app/), como faz o site/.htaccess na VPS. O passeio 3D é o mesmo para todos.
 const appNoCelular = {
   name: 'app-no-celular',
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const [caminho, busca] = (req.url || '').split('?');
-      if (/^\/(index\.html|exames\.html)?$/.test(caminho) && /iPhone|iPod|Android.*Mobile/.test(req.headers['user-agent'] || '')) {
-        req.url = '/app/index.html' + (busca ? '?' + busca : '');
+      if (/iPhone|iPod|Android.*Mobile/.test(req.headers['user-agent'] || '')) {
+        const fim = busca ? '?' + busca : '';
+        if (/^\/(index\.html|exames\.html)?$/.test(caminho)) req.url = '/app/index.html' + fim;
+        else if (/^\/(a-clinica|agendamentos|atendimento|privacidade|404)\.html$/.test(caminho)) req.url = '/app' + caminho + fim;
       }
       next();
     });

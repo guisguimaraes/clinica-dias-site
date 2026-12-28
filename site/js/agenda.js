@@ -15,8 +15,11 @@
   var DEMO = /[?&]demo=1\b/.test(location.search);
   if (!API && !DEMO) return;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var TEL = "(31) 3849-6156";
-  var TEL_LINK = '<a href="tel:+553138496156">' + TEL + "</a>";
+  /* WhatsApp da clínica. A mensagem pronta nunca leva especialidade, médico nem exame: o endereço do link pode ir para o Clarity.
+     ZAP_AGENDAR nos avisos de quem está marcando; ZAP_LINK em dúvidas e para remarcar ou cancelar. */
+  var ZAP = "WhatsApp (31) 3849-6156";
+  var ZAP_LINK = '<a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias." target="_blank" rel="noopener noreferrer">' + ZAP + "</a>";
+  var ZAP_AGENDAR = '<a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20agendar." target="_blank" rel="noopener noreferrer">' + ZAP + "</a>";
 
   var PASSOS = [
     { id: "esp", rotulo: "Especialidade", titulo: "Qual especialidade?" },
@@ -72,7 +75,7 @@
     '<p class="ag-ficha__rotulo">Sua consulta</p>' +
     '<p class="ag-ficha__dica">Cada escolha aparece aqui. Toque numa linha para trocar.</p>' +
     '<ol class="ag-ficha__linhas"></ol>' +
-    '<p class="ag-ficha__pe">Pagamento na clínica, no dia da consulta.<br>Dúvidas? ' + TEL_LINK + "</p>" +
+    '<p class="ag-ficha__pe">Pagamento na clínica, no dia da consulta.<br>Dúvidas? ' + ZAP_LINK + "</p>" +
     "</aside>" +
     '<div class="ag-principal">' +
     '<div class="ag-barra" aria-hidden="true"><span></span></div>' +
@@ -156,14 +159,22 @@
     if (FOTOS.indexOf(s) >= 0) return '<span class="' + c + '" aria-hidden="true"><img src="/img/medicos/' + s + '.jpg" alt="" loading="lazy" width="200" height="250"></span>';
     return '<span class="' + c + ' ag-foto--sigla" aria-hidden="true">' + esc(iniciais(m.nome)) + "</span>";
   }
+  // No celular, nome e endereço são os das outras telas do site (o Meus agendamentos usa esta mesma lista). A agenda escreve
+  // "Portaria I" e usa outro nome de rua para o mesmo prédio. No computador fica o que vem da agenda.
+  var UNIDADES_APP = root.classList.contains("app") ? {
+    0: { nome: "Timóteo, Portaria 1", endereco: "Rua 128, nº 14, Santa Maria" },
+    7: { nome: "Timóteo, Portaria 2", endereco: "Avenida Treze, Santa Maria" },
+    8: { nome: "Ipatinga", endereco: "Avenida Brasil, 700, Iguaçu" },
+  } : {};
+  window.cdUnidades = UNIDADES_APP;
   function unidade(id) {
-    return (DATA && DATA.unidades[id]) || { nome: "", endereco: "" };
+    return UNIDADES_APP[id] || (DATA && DATA.unidades[id]) || { nome: "", endereco: "" };
   }
   /* "Timóteo · Portaria I", "Timóteo · Portaria II", "Ipatinga" -> "Timóteo e Ipatinga" */
   function cidades(ids) {
     var vistas = [];
     ids.forEach(function (id) {
-      var c = unidade(id).nome.split(" · ")[0];
+      var c = unidade(id).nome.split(/ · |, /)[0];
       if (c && vistas.indexOf(c) < 0) vistas.push(c);
     });
     return vistas.length > 1 ? vistas.slice(0, -1).join(", ") + " e " + vistas[vistas.length - 1] : vistas[0] || "";
@@ -201,17 +212,25 @@
       });
     });
   }
+  // Os avisos que vêm da ponte (agenda/servidor.py) ainda dizem "ligue para (31) 3849-6156": na tela viram WhatsApp.
+  function semLigar(texto) {
+    return String(texto).replace(/(l)igue para (?=\(31\) 3849-6156)/gi, function (tudo, l) {
+      return (l === "L" ? "Chame" : "chame") + " no WhatsApp ";
+    });
+  }
   function post(path, data) {
     return fetch(API + path, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(data),
+    }).catch(function () {
+      throw new Error(""); // sem internet: quem chamou mostra o aviso dele, e não o texto em inglês do navegador
     }).then(function (r) {
       return r.json().catch(function () {
         return {};
       }).then(function (j) {
         if (!r.ok || j.erro) {
-          var e = new Error(j.erro || "Não conseguimos concluir agora. Ligue para " + TEL + ".");
+          var e = new Error(j.erro ? semLigar(j.erro) : "Não deu para concluir. Chame no " + ZAP + ".");
           e.status = r.status;
           throw e;
         }
@@ -577,8 +596,8 @@
     }
     if (DATA.falhou) {
       corpo.innerHTML =
-        '<div class="ag-vazio"><strong>Não conseguimos abrir a agenda agora.</strong><p>Tentamos de novo sozinhos em alguns segundos. Se preferir, ligue para ' + TEL_LINK +
-        ", de segunda a sexta, das 8h às 18h, e a recepção marca a sua consulta.</p></div>";
+        '<div class="ag-vazio"><strong>Não conseguimos abrir a agenda agora.</strong><p>Tentamos de novo sozinhos em alguns segundos. Se preferir, chame no ' + ZAP_AGENDAR +
+        ", de segunda a sexta, das 8h às 18h, e a recepção marca.</p></div>";
       return;
     }
     corpo.innerHTML =
@@ -586,7 +605,7 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>' +
       '<input type="search" name="busca" value="' + esc(S.busca) + '" placeholder="Especialidade ou nome do médico" autocomplete="off" enterkeyhint="search"></label>' +
       '<div class="ag-esp-lista"></div>' +
-      '<p class="ag-nota">Não achou? Algumas especialidades e exames só são marcados pelo telefone: ' + TEL_LINK + ".</p>";
+      '<p class="ag-nota">Não achou? Algumas especialidades e exames só são marcados pelo ' + ZAP_AGENDAR + ".</p>";
     var input = corpo.querySelector("[name=busca]");
     var lista = corpo.querySelector(".ag-esp-lista");
     function desenhar() {
@@ -599,7 +618,7 @@
         });
       });
       if (!itens.length) {
-        lista.innerHTML = '<p class="ag-nota">Nada encontrado para "' + esc(S.busca) + '". Tente outro nome ou ligue para ' + TEL_LINK + ".</p>";
+        lista.innerHTML = '<p class="ag-nota">Nada encontrado para "' + esc(S.busca) + '". Tente outro nome ou chame no ' + ZAP_AGENDAR + ".</p>";
         return;
       }
       lista.innerHTML =
@@ -649,7 +668,7 @@
         (fx ? '<em>' + esc(fx) + "</em>" : "") + "</span>" +
         '<span class="ag-seta" aria-hidden="true"></span></button></li>';
     });
-    corpo.innerHTML = html + "</ul>" + '<p class="ag-nota">Não achou o médico? Ele pode estar sem vaga on-line agora. Ligue para ' + TEL_LINK + ".</p>";
+    corpo.innerHTML = html + "</ul>" + '<p class="ag-nota">Não achou o médico? Ele pode estar sem vaga on-line. Chame no ' + ZAP_AGENDAR + ".</p>";
     corpo.querySelectorAll(".ag-med").forEach(function (b) {
       b.addEventListener("click", function () {
         var id = +b.getAttribute("data-id");
@@ -687,13 +706,13 @@
     }
     var u = unidade(S.unidade);
     if (S.slots === "erro") {
-      corpo.innerHTML = '<div class="ag-vazio"><strong>Não conseguimos buscar os horários agora.</strong><p>Tente de novo em instantes, ou ligue para ' + TEL_LINK + ".</p></div>";
+      corpo.innerHTML = '<div class="ag-vazio"><strong>Não conseguimos buscar os horários agora.</strong><p>Tente de novo ou chame no ' + ZAP_AGENDAR + ".</p></div>";
       return;
     }
     if (!S.slots.length) {
       corpo.innerHTML =
         '<div class="ag-vazio"><strong>Sem horário livre nos próximos 30 dias.</strong><p>' + esc(S.medico.nome) + " não tem vaga on-line em " + esc(u.nome) +
-        ". Volte e escolha outra unidade ou outro médico, ou ligue para " + TEL_LINK + ".</p></div>";
+        ". Volte e escolha outra unidade ou outro médico, ou chame no " + ZAP_AGENDAR + ".</p></div>";
       return;
     }
     var dias = [], porDia = {};
@@ -807,17 +826,17 @@
     var convSel = "";
     if (S.pag === "convenio") {
       if (conv === "carregando" || !conv) convSel = carregando("Buscando os convênios que " + esc(S.medico.nome) + " atende…");
-      else if (!conv.length) convSel = '<p class="ag-nota">Não conseguimos carregar os convênios agora. Para marcar pelo convênio, ligue para ' + TEL_LINK + ".</p>";
+      else if (!conv.length) convSel = '<p class="ag-nota">Não conseguimos carregar os convênios agora. Para marcar pelo convênio, chame no ' + ZAP_AGENDAR + ".</p>";
       else convSel =
         '<label class="ag-campo ag-campo--conv"><span>Qual é o seu convênio?</span><select name="convenio"><option value="">Escolha na lista</option>' +
         conv.map(function (c) {
           return '<option value="' + c.id + '"' + (S.convenio && S.convenio.id === c.id ? " selected" : "") + ">" + esc(c.nome) + "</option>";
         }).join("") +
-        '</select><small>Só aparecem os convênios que este médico atende. Não achou o seu? Ligue para ' + TEL_LINK + ".</small>" +
+        '</select><small>Só aparecem os convênios que este médico atende. Não achou o seu? Chame no ' + ZAP_AGENDAR + ".</small>" +
         '<em class="ag-erro-campo">' + esc(S.convErro) + "</em></label>";
     }
     var descontos = pr && pr.descontos && pr.descontos.length
-      ? '<p class="ag-nota ag-nota--desc">Tem CardFácil ou outro cartão de desconto? O valor é menor. Ligue para ' + TEL_LINK + " e marque pela recepção.</p>"
+      ? '<p class="ag-nota ag-nota--desc">Tem CardFácil ou outro cartão de desconto? O valor é menor. Marque com a recepção pelo ' + ZAP_AGENDAR + ".</p>"
       : "";
     corpo.innerHTML =
       '<p class="ag-lead">Valores da consulta com ' + esc(S.medico.nome) + " em " + esc(unidade(S.unidade).nome) + ".</p>" +
@@ -1037,7 +1056,7 @@
         if (S.cpfBuscado + S.nascBuscado !== pedido || S.step !== DAD) return;
         // limite de tentativas ou ponte fora: mostra o aviso e deixa tentar de novo
         S.cad = null;
-        S.erroIdent = (err && err.message) || "Não conseguimos procurar o cadastro agora. Tente de novo ou ligue para " + TEL + ".";
+        S.erroIdent = (err && err.message) || "Não conseguimos procurar o cadastro agora. Tente de novo ou chame no " + ZAP + ".";
         render();
       });
   }
@@ -1148,7 +1167,7 @@
 
   function renderRevisao() {
     corpo.innerHTML = comprovante() +
-      '<p class="ag-nota">Precisa remarcar ou cancelar depois? Use <a href="/agendamentos.html">Meus agendamentos</a> ou ligue para ' + TEL_LINK + ".</p>" +
+      '<p class="ag-nota">Precisa remarcar ou cancelar depois? Use <a href="/agendamentos.html">Meus agendamentos</a> ou o ' + ZAP_LINK + ".</p>" +
       '<p class="ag-marcando" role="status" hidden><span class="ag-gira" aria-hidden="true"></span>Marcando na agenda da clínica. Pode levar até um minuto, não feche esta janela.</p>' +
       '<p class="ag-erro" role="alert" hidden></p>';
     if (S.pag === "convenio" && !DEMO) {
@@ -1210,11 +1229,11 @@
         if (!err || !err.status) {
           // sem resposta (internet caiu ou demorou demais): a consulta pode ter sido gravada mesmo assim
           S.semResposta = true;
-          msg = "A conexão caiu antes da resposta. A consulta pode ter sido marcada: confira em Meus agendamentos antes de tentar de novo, ou ligue para " + TEL + ".";
+          msg = "A conexão caiu, mas a consulta pode ter sido marcada: confira em Meus agendamentos ou pelo " + ZAP + " antes de tentar de novo.";
         } else if (err.status === 409 && S.semResposta) {
           msg = "Pode ser que a sua consulta já tenha sido marcada na tentativa anterior. Confira em Meus agendamentos antes de escolher outro horário.";
         }
-        errEl.innerHTML = esc(msg || "Não conseguimos marcar agora. Tente de novo ou ligue para " + TEL + ".") +
+        errEl.innerHTML = esc(msg || "Não conseguimos marcar. Tente de novo ou chame no " + ZAP + ".") +
           (S.semResposta ? ' <a href="/agendamentos.html" target="_blank" rel="noopener">Abrir Meus agendamentos</a>' : "");
       });
   }
@@ -1232,7 +1251,7 @@
     corpo.innerHTML =
       '<div class="ag-feito">' +
       comprovante().replace('<p class="ag-pagar__obs ag-conv-status">Conferindo se o convênio cobre esta consulta…</p>', '<p class="ag-pagar__obs">Leve a carteirinha do convênio.</p>') +
-'<p class="ag-nota">Para remarcar ou cancelar, entre em Meus agendamentos com o CPF e a data de nascimento, ou ligue para ' + TEL_LINK + ".</p>" +
+'<p class="ag-nota">Para remarcar ou cancelar, use Meus agendamentos, com o CPF e a data de nascimento, ou o ' + ZAP_LINK + ".</p>" +
       "</div>";
     corpo.scrollTop = 0;
     titulo.focus({ preventScroll: true });
@@ -1260,7 +1279,7 @@
       "DTSTART:" + fmt(ini), "DTEND:" + fmt(fim),
       "SUMMARY:" + txt("Consulta de " + S.esp.nome.toLowerCase() + " · " + S.medico.nome),
       "LOCATION:" + txt("Clínica Dias " + u.nome + ", " + u.endereco),
-      "DESCRIPTION:" + txt("Pagamento na clínica, no dia: " + pg.titulo + (pg.valor ? " " + pg.valor : "") + ". Leve documento com foto. Dúvidas: " + TEL),
+      "DESCRIPTION:" + txt("Pagamento na clínica, no dia: " + pg.titulo + (pg.valor ? " " + pg.valor : "") + ". Leve documento com foto. Dúvidas: " + ZAP),
       "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", "DESCRIPTION:Consulta na Clínica Dias", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR",
     ].join("\r\n");

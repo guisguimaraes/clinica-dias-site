@@ -5,38 +5,42 @@
       médico escolhido em data-agenda-medico.
    3. Quem atende vem da agenda, a cada visita. O dados.js tem a lista de reserva, os textos e a grafia dos nomes.
    4. Nenhum dado de saúde pode ir para o Clarity: o que mostra especialidade, médico, exame ou busca leva
-      data-clarity-mask no HTML, e nada disso entra no endereço da página. */
+      data-clarity-mask no HTML, e nada disso entra no endereço da página nem no texto pronto do WhatsApp.
+   5. As telas p2 e p3 são as páginas do segundo e do terceiro slide do início. Os textos delas estão no dados.js. */
 (function () {
   "use strict";
 
   var D = window.DADOS;
   var raiz = document.documentElement;
   var QUIETO = matchMedia("(prefers-reduced-motion: reduce)");
-  var FONE = "tel:+553138496156";
   var NUMERO = "(31) 3849-6156";
+  // todo contato vai para o WhatsApp da clínica. "fim" completa a mensagem pronta: nunca com especialidade, médico ou exame
+  function zap(fim) { return "https://wa.me/553138496156?text=" + encodeURIComponent("Olá! Vim pelo site da Clínica Dias" + (fim || ".")); }
+  var ZAP = zap(), ZAP_AGENDAR = zap(" e quero agendar.");
 
   /* cada tela tem endereço. /exames.html e /#especialidades também existem no computador, então o link copiado do
      celular abre no lugar certo lá. Quem lê o endereço é o cdTela(), no <head> */
-  var ENDERECOS = { inicio: "/", buscar: "/#especialidades", exames: "/exames.html", mais: "/#mais" };
+  var ENDERECOS = { inicio: "/", buscar: "/#especialidades", exames: "/exames.html", mais: "/#mais", p2: "/", p3: "/" };
   var TITULOS = {
     inicio: "Clínica Dias | Medicina especializada em Timóteo - MG",
     buscar: "Especialidades e médicos | Clínica Dias",
     exames: "Exames e resultados | Clínica Dias",
     mais: "Mais | Clínica Dias",
   };
+  TITULOS.p2 = TITULOS.p3 = TITULOS.inicio; // o título da página também vai para o Clarity
 
   var UNIDADES = [
     {
       nome: "Timóteo", foto: "fachada-recepcao1", pos: "20% 50%", capa: "21% 50%",
       rua: "Rua Cento e Vinte e Oito, 14", bairro: "Santa Maria", curta: "Rua 128, 14", hora: "Seg. a sex., das 8h às 18h",
-      fone: FONE, numero: NUMERO,
+      zap: zap(" e quero falar com a unidade de Timóteo."),
       rota: "https://www.google.com/maps/dir/?api=1&destination=Rua%20Cento%20e%20Vinte%20e%20Oito%2C%2014%20-%20Santa%20Maria%2C%20Tim%C3%B3teo%20-%20MG",
       dentro: ["recepcao", "sala-espera", "dentro/f36", "dentro/f22"],
     },
     {
       nome: "Ipatinga", foto: "fachada-ipatinga", pos: "60% 50%", capa: "85% 50%",
-      rua: "Avenida Brasil, 700", bairro: "Iguaçu", curta: "Avenida Brasil, 700", hora: "Das 8h às 18h",
-      fone: "tel:+5531997454281", numero: "(31) 99745-4281",
+      rua: "Avenida Brasil, 700", bairro: "Iguaçu", curta: "Av. Brasil, 700", hora: "Das 8h às 18h",
+      zap: zap(" e quero falar com a unidade de Ipatinga."),
       rota: "https://www.google.com/maps/dir/?api=1&destination=Avenida%20Brasil%2C%20700%20-%20Igua%C3%A7u%2C%20Ipatinga%20-%20MG",
       dentro: [],
     },
@@ -48,19 +52,6 @@
     ["CardFácil Empresarial", "cardfacil.svg"], ["AAPI", "aapi-marca.png"], ["AAPT", "aapt.webp"], ["Unipass", ""],
   ];
   var CONVENIOS_NO_INICIO = ["Bradesco Saúde", "Usisaúde", "SulAmérica", "Cemig Saúde", "Cassi, Banco do Brasil", "Saúde Caixa", "Abertta Saúde", "PASA, Vale", "Copass Saúde"];
-  // nome, linha curta e o texto, que é o da página de exames do site
-  var EXAMES = [
-    ["Tomografia", "Inclui coronárias", "Sala de tomografia na unidade de Timóteo, com angiotomografia de coronárias (Angio TC)."],
-    ["Ecocardiograma", "Ultrassom do coração", "Ultrassom do coração, feito pela cardiologia da clínica."],
-    ["Teste ergométrico", "O teste na esteira", "O teste na esteira, que avalia o coração durante o esforço."],
-    ["Endoscopia", "Esôfago e estômago", "Exame do esôfago, do estômago e do começo do intestino, com sala de endoscopia e repouso."],
-    ["Eletroencefalograma", "Atividade elétrica do cérebro", "Registro da atividade elétrica do cérebro."],
-    ["Coleta de exames", "Sangue e outros", "Coleta de sangue e outros materiais, enviados ao laboratório responsável."],
-    ["Pequenas cirurgias", "Baixa complexidade", "Procedimentos ambulatoriais e cirurgias oftalmológicas de baixa complexidade."],
-    ["Exames oftalmológicos", "Salas próprias para os olhos", "Salas próprias de exames de oftalmologia."],
-  ];
-  // "Quem atende aqui": o primeiro médico com foto de cada uma destas, nesta ordem e sem repetir
-  var DESTAQUES = ["Cardiologia", "Dermatologia", "Oftalmologia", "Ginecologia e Obstetrícia", "Ortopedia e Traumatologia", "Reumatologia", "Clínica Geral", "Psiquiatria", "Coloproctologia", "Nutrição"];
   // na busca, o rosto de cada especialidade (começo do nome). Fora daqui, vale o primeiro com foto
   var ROSTOS = {
     "Cardiologia": "hallan", "Dermatologia": "marina", "Oftalmologia": "diego", "Ginecologia e Obstetrícia": "amanda",
@@ -145,6 +136,7 @@
       D.especialidades.sort(function (a, b) { return a.nome.localeCompare(b.nome, "pt"); });
       desenhaGente();
       mostra();
+      mostraServicos();
     }).catch(function () { /* agenda fora do ar: fica a lista do dados.js */ });
   }
 
@@ -163,10 +155,22 @@
       "<strong>" + esc(curto(d.nome)).replace(/ (\S+)$/, "<br>$1") + "</strong><small>" + esc(sub) + "</small></button></li>";
   }
   function cartaoUnidade(u, i, classe) {
-    return '<li class="filme ' + classe + '"><button type="button" class="filme-abre" data-unidade="' + i + '">' +
+    return '<li class="filme filme-unidade ' + classe + '"><button type="button" class="filme-abre" data-unidade="' + i + '">' +
       '<img class="filme-foto" src="/img/' + u.foto + '.webp" alt="" style="object-position:' + u.pos + '" loading="lazy">' +
       '<span class="filme-t"><strong>' + u.nome + "</strong><small>" + u.curta + "</small></span></button>" +
+      '<a class="filme-play filme-zap"' + link(u.zap) + ' aria-label="Chamar no WhatsApp: ' + u.nome + '">' + ico("zap") + "</a>" +
       '<a class="filme-play"' + link(u.rota) + ' aria-label="Traçar rota até ' + u.nome + '">' + ico("rota") + "</a></li>";
+  }
+  // linha de lista sem foto. tipo: "exame" ou "cir"; n: a posição na lista do dados.js
+  function linhaItem(x, tipo, n) {
+    return '<li><button type="button" class="item item-simples" data-' + tipo + '="' + n + '"><span class="item-t">' + esc(x.nome) + "<small>" + esc(x.curta) + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
+  }
+  // uma lista por área, com o nome dela em cima; com "so", só aquela área e sem o nome
+  function porArea(todos, tipo, so) {
+    var areas = todos.map(function (x) { return x.area; }).filter(function (a, i, v) { return v.indexOf(a) === i && (!so || a === so); });
+    return areas.map(function (a) {
+      return (so ? "" : "<h3>" + esc(a) + "</h3>") + '<ul class="grupo">' + todos.map(function (x, n) { return x.area === a ? linhaItem(x, tipo, n) : ""; }).join("") + "</ul>";
+    }).join("");
   }
   function marca(c, comNome) {
     return c[1] ? '<img src="/img/convenios/' + c[1] + '" alt="' + (comNome ? "" : esc(c[0])) + '">' : "<b>" + c[0] + "</b>";
@@ -174,13 +178,14 @@
 
   function desenhaGente() {
     var usados = [], ul = $("[data-gente]"), onde = ul.scrollLeft;
-    ul.innerHTML = DESTAQUES.map(function (n) {
+    ul.innerHTML = D.destaques.map(function (n) {
       var d = medicosDe(n).filter(function (x) { return x.foto && usados.indexOf(x) < 0; })[0];
       if (!d) return "";
       usados.push(d);
       return rosto(d, areaCurta(n), n);
     }).join("");
     ul.scrollLeft = onde;
+    $("[data-p3-gente]").innerHTML = medicosDe("Oftalmologia").map(function (d) { return rosto(d, d.cidades.join(" e "), "Oftalmologia"); }).join("");
   }
 
   $("[data-marcas]").innerHTML = CONVENIOS_NO_INICIO.map(function (n) {
@@ -191,14 +196,26 @@
     '<li class="filme filme-largo"><a class="filme-abre" href="/passeio/"><img class="filme-foto" src="/img/dentro/f36.webp" alt="" style="object-position:0 40%" loading="lazy">' +
     '<span class="filme-play">' + ico("play") + '</span><span class="filme-t"><strong>Por dentro em 3D</strong><small>Ande pela clínica</small></span></a></li>';
   $("[data-unidades-dois]").innerHTML = UNIDADES.map(function (u, i) { return cartaoUnidade(u, i, ""); }).join("");
-  $("[data-exames]").innerHTML = EXAMES.map(function (e, n) {
-    return '<li><button type="button" class="item" data-exame="' + n + '"><span class="item-t">' + e[0] + "<small>" + e[1] + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
+  $("[data-exames]").innerHTML = porArea(D.exames, "exame");
+  $("[data-p3-temas]").innerHTML = D.olhos.map(function (o, n) {
+    return '<li class="filme"><button type="button" class="filme-abre" data-tema="' + n + '"><img class="filme-foto" src="/app/slides/' + o.foto + '" alt="" style="object-position:' + o.pos + '" loading="lazy">' +
+      '<span class="filme-t"><strong>' + esc(o.nome) + "</strong><small>" + esc(o.curta) + "</small></span></button></li>";
   }).join("");
+  $("[data-p3-cir]").innerHTML = porArea(D.cirurgias, "cir", "Olhos");
+  $("[data-p3-exa]").innerHTML = porArea(D.exames, "exame", "Olhos");
+
+  // página do segundo slide: especialidades, cirurgias ou exames
+  var serv = "esp";
+  function mostraServicos() {
+    $("[data-servicos]").innerHTML = serv === "cir" ? "<h2>Cirurgias e procedimentos</h2>" + porArea(D.cirurgias, "cir") : serv === "exa" ? porArea(D.exames, "exame")
+      : '<ul class="grupo">' + D.especialidades.map(function (e) { return linhaEsp(e); }).join("") + "</ul>";
+    $$("[data-serv]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.serv === serv)); });
+  }
 
   /* ------------------------------------------------------------ busca: pelo nome, pelo médico ou pelo que a especialidade trata */
 
   var q = $("#q"), lista = $("[data-resultado]"), ajuda = $("[data-ajuda]"), aba = "especialidades";
-  var APELIDOS = { dentista: "Odontologia", dente: "Odontologia", dentes: "Odontologia", oculista: "Oftalmologia", proctologista: "Coloproctologia", angiologista: "Cirurgia Vascular" };
+  var APELIDOS = { olho: "Oftalmologia", olhos: "Oftalmologia", vista: "Oftalmologia", dentista: "Odontologia", dente: "Odontologia", dentes: "Odontologia", oculista: "Oftalmologia", proctologista: "Coloproctologia", angiologista: "Cirurgia Vascular" };
 
   // onde o termo aparece no começo de uma palavra ("pele" não acha "impele")
   function comeco(texto, termo) {
@@ -229,14 +246,14 @@
     var f = rostoDe(e.nome), n = medicosDe(e.nome).length;
     return '<li><button type="button" class="item" data-esp="' + esc(e.nome) + '">' +
       (f ? cara(f, "item-foto") : '<span class="item-foto vazia"><img src="/img/simbolo.svg" alt=""></span>') +
-      '<span class="item-t">' + esc(e.nome) + "<small>" + (sub || (n ? n + (n > 1 ? " profissionais" : " profissional") : "Marcada por telefone")) + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
+      '<span class="item-t">' + esc(e.nome) + "<small>" + (sub || (n ? n + (n > 1 ? " profissionais" : " profissional") : "Marcada pelo WhatsApp")) + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
   }
   function linhaMed(d) {
     return '<li><button type="button" class="item" data-medico="' + d.id + '">' + cara(d, "item-foto") + '<span class="item-t">' + esc(d.nome) +
       "<small>" + esc(d.esp.map(areaCurta).join(", ")) + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
   }
   function mostra() {
-    var t = limpa(q.value.trim()), buscando = t.length >= 2, html, ligar = false;
+    var t = limpa(q.value.trim()), buscando = t.length >= 2, html, poucos = false;
     if (!buscando) {
       html = aba === "medicos"
         ? D.medicos.slice().sort(function (a, b) { return semTitulo(a.nome).localeCompare(semTitulo(b.nome), "pt"); }).map(linhaMed).join("")
@@ -247,13 +264,23 @@
       var porNome = nomes.filter(function (x) { return x.n >= nomes[0].n - 2; }).map(function (x) { return x.e; });
       var porTexto = D.especialidades.filter(function (e) { return porNome.indexOf(e) < 0 && comeco(e.texto, t) >= 0; });
       var gente = D.medicos.filter(function (d) { return limpa(d.nome).indexOf(t) >= 0; });
-      html = porNome.map(function (e) { return linhaEsp(e); }).join("") +
-        porTexto.map(function (e) { return linhaEsp(e, trecho(e.texto, t)); }).join("") + gente.map(linhaMed).join("");
-      ligar = !!html && porNome.length + porTexto.length + gente.length < 5;
-      if (!html) html = '<li class="nada">Não achei nada com esse nome. Ligue <a href="' + FONE + '">' + NUMERO + "</a> que a recepção te ajuda.</li>";
+      // exame ou cirurgia com o termo no nome vem antes da especialidade achada pelo texto; só nas outras palavras ("busca"), depois
+      var acha = function (noNome) {
+        return [[D.exames, "exame"], [D.cirurgias, "cir"]].reduce(function (v, l) {
+          return v.concat(l[0].map(function (x, n) {
+            var nome = comeco(x.nome, t) >= 0;
+            return (noNome ? nome : !nome && comeco(x.busca || "", t) >= 0) ? linhaItem(x, l[1], n) : "";
+          }).filter(Boolean));
+        }, []);
+      };
+      var servicos = acha(true), parecidos = acha(false);
+      html = porNome.map(function (e) { return linhaEsp(e); }).join("") + servicos.join("") +
+        porTexto.map(function (e) { return linhaEsp(e, trecho(e.texto, t)); }).join("") + parecidos.join("") + gente.map(linhaMed).join("");
+      poucos = !!html && porNome.length + servicos.length + porTexto.length + parecidos.length + gente.length < 5;
+      if (!html) html = '<li class="nada">Não achei nada com esse nome. Chame no <a' + link(ZAP) + ">WhatsApp</a> que a recepção te ajuda.</li>";
     }
     lista.innerHTML = html;
-    ajuda.innerHTML = ligar ? '<ul class="grupo grupo-simples"><li><a class="item" href="' + FONE + '">' + ico("fone") + '<span class="item-t">Não era isso?<small>Ligue ' + NUMERO + "</small></span></a></li></ul>" : "";
+    ajuda.innerHTML = poucos ? '<ul class="grupo grupo-simples"><li><a class="item"' + link(ZAP) + ">" + ico("zap") + '<span class="item-t">Não era isso?<small>Chame no WhatsApp</small></span></a></li></ul>' : "";
     $(".abas").style.display = buscando ? "none" : "";
     lista.style.marginTop = buscando ? "16px" : "";
     $$("[data-lista]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lista === aba)); });
@@ -263,26 +290,43 @@
 
   /* ------------------------------------------------------------ telas */
 
-  var atual = cdTela(), rolagem = {};
+  var atual = cdTela(), rolagem = {}, slide = null; // slide: a foto de onde a página p2 ou p3 abriu
+  function pagina(nome) { return /^p\d/.test(nome); }
+  function fotoDe(nome) { return $("#tela-" + nome + " .capa-foto"); }
   function marcaBarra() {
     $$(".barra [data-ir]").forEach(function (b) {
-      if (b.dataset.ir === atual) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      if (b.dataset.ir === (pagina(atual) ? "inicio" : atual)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
   }
-  function ir(nome, semHistorico) {
+  function ir(nome, semHistorico, img, semAnimar) {
     if (!ENDERECOS[nome]) return;
     if (nome === atual) {
       if (!semHistorico) window.scrollTo({ top: 0, behavior: QUIETO.matches ? "auto" : "smooth" });
       return;
     }
+    var entra = pagina(nome) && img, sai = pagina(atual) && nome === "inicio" && slide;
+    var de = entra ? img : sai && !semAnimar && window.scrollY < 80 ? fotoDe(atual) : null;
     rolagem[atual] = window.scrollY;
     if (!semHistorico) history.pushState({ tela: nome }, "", ENDERECOS[nome]); // antes de trocar, para o navegador guardar a rolagem certa
-    atual = nome;
-    raiz.dataset.tela = nome;
-    document.title = TITULOS[nome];
-    marcaBarra();
-    window.scrollTo(0, rolagem[nome] || 0);
-    tom();
+    if (entra) {
+      if (slide) slide.parentNode.classList.remove("aberto");
+      slide = img;
+      slide.parentNode.classList.add("aberto");
+    }
+    raiz.classList.toggle("vt-pagina", !!de);
+    transforma(de, function () {
+      atual = nome;
+      raiz.dataset.tela = nome;
+      raiz.classList.remove("fundo");
+      raiz.classList.toggle("sem-entrada", !!de && !entra); // na volta quem se move é a foto; o início já está no lugar
+      document.title = TITULOS[nome];
+      marcaBarra();
+      window.scrollTo(0, entra ? 0 : rolagem[nome] || 0);
+      tom();
+      if (entra) $("#tela-" + nome + " .pagina-voltar").focus({ preventScroll: true });
+      else if (sai) slide.parentNode.focus({ preventScroll: true });
+    }, function () { return entra ? fotoDe(nome) : naTela(slide) ? slide : null; }, slide);
+    if (entra && !document.startViewTransition) surge($("#tela-" + nome));
   }
 
   /* hora e bateria: claras em cima de foto escura, escuras em cima de foto clara */
@@ -290,8 +334,9 @@
   function pinta(claro, cor) { raiz.classList.toggle("topo-claro", claro); corDoTopo.content = cor; }
   function tom() {
     if (raiz.classList.contains("agendando")) return pinta(false, "#F3F5F7");
-    if (capa.hidden) return atual === "exames" ? pinta(true, raiz.classList.contains("fundo") ? "#22375A" : "#2B7A90") : pinta(false, "#F3F5F7");
-    var f = $(".capa-foto img:last-child", capa);
+    if (capa.hidden && raiz.classList.contains("fundo")) return pinta(true, "#22375A");
+    if (capa.hidden && !pagina(atual) && atual !== "exames") return pinta(false, "#F3F5F7");
+    var f = $(".capa-foto img:last-child", capa.hidden ? $("#tela-" + atual) : capa);
     if (!f) return pinta(true, "#4A8595");
     if (tons[f.src]) return pinta.apply(null, tons[f.src]);
     if (!f.complete || !f.naturalWidth) return f.addEventListener("load", tom, { once: true });
@@ -305,20 +350,32 @@
     pinta.apply(null, tons[f.src]);
   }
 
-  /* exames: os objetos acompanham o dedo e a rolagem, cada um na sua distância */
-  var mar = $("[data-mar]");
-  mar.addEventListener("pointermove", function (e) {
-    var r = mar.getBoundingClientRect();
-    mar.style.setProperty("--px", (((e.clientX - r.left) / r.width - .5) * 2).toFixed(2));
-    mar.style.setProperty("--py", (((e.clientY - r.top) / r.height - .5) * 2).toFixed(2));
-  }, { passive: true });
-  mar.addEventListener("pointerleave", function () { mar.style.setProperty("--px", 0); mar.style.setProperty("--py", 0); });
+  // "fundo": passou da foto. Muda a cor da hora e, nas páginas dos slides, traz a barra de baixo
   window.addEventListener("scroll", function () {
-    if (atual !== "exames") return;
-    mar.style.setProperty("--s", QUIETO.matches ? 0 : Math.min(window.scrollY, 420));
-    var fundo = window.scrollY > mar.offsetHeight * .5;
+    if (atual !== "exames" && !pagina(atual)) return;
+    var fundo = window.scrollY > innerHeight * .5;
     if (fundo !== raiz.classList.contains("fundo")) { raiz.classList.toggle("fundo", fundo); tom(); }
   }, { passive: true });
+
+  /* slides do início: dão uma volta sozinhos, devagar, e param no resultado de exames. Qualquer toque na página para a
+     volta de vez, para o botão não andar embaixo do dedo */
+  var slides = $("[data-slides]"), bolinhas = $$("[data-bolinhas] i"), volta = null, passou = 0;
+  function passoSlide() { return slides.children[1].offsetLeft - slides.children[0].offsetLeft; }
+  slides.addEventListener("scroll", function () {
+    if (!passoSlide()) return; // início escondido
+    var n = Math.round(slides.scrollLeft / passoSlide());
+    bolinhas.forEach(function (b, i) { b.classList.toggle("ativa", i === n); });
+  }, { passive: true });
+  function paraSlides() { clearInterval(volta); }
+  if (!QUIETO.matches) {
+    volta = setInterval(function () {
+      if (document.hidden || atual !== "inicio" || raiz.classList.contains("trava") || raiz.classList.contains("agendando")) return;
+      passou++;
+      slides.scrollTo({ left: passoSlide() * (passou % bolinhas.length), behavior: "smooth" });
+      if (passou >= bolinhas.length) paraSlides();
+    }, 6000);
+    ["pointerdown", "wheel", "keydown"].forEach(function (ev) { document.addEventListener(ev, paraSlides, { once: true, passive: true }); });
+  }
 
   /* ------------------------------------------------------------ tela cheia de médico e de unidade
      O id ("m:hallan-reis-trindade:Cardiologia" ou "u:0") fica no histórico, fora do endereço: o voltar do celular funciona
@@ -326,6 +383,7 @@
 
   var capa = $("#capa"), rola = $("[data-capa]"), quem = "", origemCapa = null, imgOrigem = null;
   function play(h, i, t, extra) { return '<a class="play"' + link(h) + (extra || "") + '><span class="play-bola">' + ico(i) + "</span>" + t + "</a>"; }
+  function linhaZap(h, t) { return '<a class="linha-cartao"' + link(h) + '><span class="bola zap">' + ico("zap") + "</span><span>" + t + "<strong>WhatsApp " + NUMERO + "</strong></span></a>"; }
   var DESCE = '<button type="button" class="desce" data-desce>Ver mais' + ico("baixo") + "</button>";
 
   function htmlMedico(d, area) {
@@ -339,18 +397,18 @@
     var agendar = ' data-agenda data-agenda-medico="' + d.id + '"' + (area ? ' data-especialidade="' + esc(NA_AGENDA[area] || area) + '"' : "");
     return '<div class="capa-topo">' + foto + '<div class="capa-texto"><h1 id="capa-t">' + esc(d.nome) + '</h1><p class="meta">' +
       d.esp.map(areaCurta).concat(d.cidades.join(" e ")).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</p>" +
-      play(FONE, "agenda", "Agendar consulta", agendar) + DESCE + '</div></div><div class="capa-corpo">' +
+      play(ZAP_AGENDAR, "agenda", "Agendar consulta", agendar) + DESCE + '</div></div><div class="capa-corpo">' +
       areas.map(function (n) { var e = especialidade(n); return e && e.texto ? "<h2>" + esc(n) + "</h2><p>" + e.texto + "</p>" : ""; }).join("") +
       (colegas.length ? "<h2>Também atende" + (colegas.length > 1 ? "m" : "") + ' na área</h2><ul class="gente">' + colegas.map(function (c) { return rosto(c, c.cidades.join(" e "), areas[0]); }).join("") + "</ul>" : "") +
-      '<a class="fone-linha" href="' + FONE + '"><span class="bola">' + ico("fone") + "</span><span>Prefere ligar?<strong>" + NUMERO + "</strong></span></a></div>";
+      linhaZap(ZAP, "Ficou com dúvida?") + "</div>";
   }
   function htmlUnidade(u) {
     return '<div class="capa-topo"><div class="capa-foto capa-lugar"><img src="/img/' + u.foto + '.webp" alt="" style="object-position:' + u.capa + '"></div>' +
       '<div class="capa-texto"><h1 id="capa-t">' + u.nome + '</h1><p class="meta"><span>' + u.curta + "</span><span>8h às 18h</span></p>" +
       play(u.rota, "rota", "Traçar rota") + DESCE + '</div></div><div class="capa-corpo"><h2>Como falar e chegar</h2><p>' + u.rua + ", " + u.bairro + ".<br>" + u.hora + ".</p>" +
-      '<a class="fone-linha" href="' + u.fone + '"><span class="bola">' + ico("fone") + "</span><span>Ligar para " + u.nome + "<strong>" + u.numero + "</strong></span></a>" +
+      linhaZap(u.zap, "Fale com a unidade") +
       (u.dentro.length ? '<h2>Por dentro</h2><ul class="fila album">' + u.dentro.map(function (f) { return '<li><img src="/img/' + f + '.webp" alt="" loading="lazy"></li>'; }).join("") +
-        '</ul><a class="fone-linha" href="/passeio/"><span class="bola">' + ico("cubo") + "</span><span>Conheça antes de vir<strong>Passeio em 3D</strong></span></a>" : "") + "</div>";
+        '</ul><a class="linha-cartao" href="/passeio/"><span class="bola">' + ico("cubo") + "</span><span>Conheça antes de vir<strong>Passeio em 3D</strong></span></a>" : "") + "</div>";
   }
   function pintaCapa(id) {
     var p = id.split(":");
@@ -369,7 +427,7 @@
 
   // a foto do cartão cresce até virar a tela cheia (e encolhe de volta). Sem esse recurso, a tela só aparece
   function transforma(de, muda, para, pequena) {
-    if (QUIETO.matches || !document.startViewTransition || !de) { muda(); return; }
+    if (QUIETO.matches || !document.startViewTransition || !de) { raiz.classList.remove("vt-pagina"); muda(); return; }
     var p, troca;
     de.style.viewTransitionName = "foto";
     raiz.classList.toggle("vt-fecha", pequena !== de);
@@ -381,7 +439,11 @@
       if (p) p.style.viewTransitionName = "foto";
     });
     troca.ready.catch(function () { /* o navegador pulou a animação; a tela já trocou */ });
-    troca.finished.then(function () { if (p) p.style.viewTransitionName = ""; });
+    troca.finished.then(function () { if (p) p.style.viewTransitionName = ""; raiz.classList.remove("vt-pagina"); });
+  }
+  function surge(el) {
+    el.classList.add("surge");
+    setTimeout(function () { el.classList.remove("surge"); }, 700);
   }
   function naTela(el) {
     if (!el || !document.contains(el)) return false;
@@ -392,16 +454,13 @@
     var fechada = capa.hidden, p = id.split(":");
     if (p[0] === "m" && !conhecidos[p[1]]) return; // médico do histórico que não está mais na lista
     if (fechada) { origemCapa = document.activeElement; imgOrigem = img; }
-    if (!semHistorico) history.pushState({ folha: folhaAberta(), capa: id }, "");
+    if (!semHistorico) history.pushState({ tela: atual, folha: folhaAberta(), capa: id }, "");
     transforma(fechada && naTela(img) ? img : null, function () {
       capa.hidden = false;
       pintaCapa(id);
       raiz.classList.add("trava");
     }, function () { return $(".capa-foto", capa); }, img);
-    if (fechada && !(document.startViewTransition && img)) {
-      capa.classList.add("surge");
-      setTimeout(function () { capa.classList.remove("surge"); }, 700);
-    }
+    if (fechada && !(document.startViewTransition && img)) surge(capa);
     $(".capa-voltar").focus({ preventScroll: true });
   }
   function fechaCapa(semAnimar) {
@@ -424,7 +483,7 @@
   function abre(html) {
     if (!folhaAberta()) {
       origem = document.activeElement;
-      history.pushState({ folha: true }, "");
+      history.pushState({ tela: atual, folha: true }, "");
     }
     miolo.innerHTML = html;
     miolo.scrollTop = 0;
@@ -444,18 +503,25 @@
     if (!semHistorico && history.state && history.state.folha) history.back();
   }
 
-  function ligarParaMarcar() { return '<div class="cta"><a href="' + FONE + '">' + ico("fone") + "Ligar " + NUMERO + "</a></div>"; }
+  function ctaZap() { return '<div class="cta"><a' + link(ZAP) + ">" + ico("zap") + "Chamar no WhatsApp</a></div>"; }
+  // agendar on-line, com o WhatsApp do lado. Especialidade sem ninguém na agenda só tem o WhatsApp
+  function ctaAgendar(nome) {
+    if (!medicosDe(nome).length) return ctaZap();
+    return '<div class="cta"><a href="' + ZAP_AGENDAR + '" data-agenda data-especialidade="' + esc(NA_AGENDA[nome] || nome) + '">Agendar consulta</a>' +
+      '<a class="redonda zap"' + link(ZAP) + ' aria-label="Chamar no WhatsApp">' + ico("zap") + "</a></div>";
+  }
   function folhaEsp(nome) {
     var e = especialidade(nome), m = medicosDe(nome);
     if (!e) return;
     abre('<h2 id="folha-t">' + esc(e.nome) + "</h2>" + (e.texto ? "<p>" + e.texto + "</p>" : "") + (m.length
-      ? '<h3>Quem atende</h3><ul class="gente">' + m.map(function (d) { return rosto(d, d.cidades.join(" e "), nome); }).join("") + "</ul>" +
-        '<div class="cta"><a href="' + FONE + '" data-agenda data-especialidade="' + esc(NA_AGENDA[nome] || nome) + '">Agendar consulta</a>' +
-        '<a class="redonda" href="' + FONE + '" aria-label="Ligar para a clínica">' + ico("fone") + "</a></div>"
-      : "<p>Essa especialidade é marcada por telefone.</p>" + ligarParaMarcar()));
+      ? '<h3>Quem atende</h3><ul class="gente">' + m.map(function (d) { return rosto(d, d.cidades.join(" e "), nome); }).join("") + "</ul>"
+      : "<p>Essa especialidade é marcada pelo WhatsApp.</p>") + ctaAgendar(nome));
   }
-  function folhaExame(i) {
-    abre('<h2 id="folha-t">' + EXAMES[i][0] + "</h2><p>" + EXAMES[i][2] + "</p><p>Para saber o preparo e os horários, ligue para agendar.</p>" + ligarParaMarcar());
+  function folhaExame(x) {
+    abre('<h2 id="folha-t">' + esc(x.nome) + "</h2><p>" + esc(x.texto) + "</p><p>Para saber o preparo e os horários, chame no WhatsApp.</p>" + ctaZap());
+  }
+  function folhaCirurgia(x) { // e o que o centro oftalmológico trata: os dois começam pela consulta
+    abre('<h2 id="folha-t">' + esc(x.nome) + "</h2><p>" + esc(x.texto) + "</p><p>O primeiro passo é a consulta: o " + (x.esp === "Odontologia" ? "dentista" : "médico") + " examina e diz o que é indicado para você.</p>" + ctaAgendar(x.esp));
   }
   function folhaConvenios() {
     abre('<h2 id="folha-t">Convênios aceitos</h2><p>Na hora de agendar, a equipe confirma a cobertura do seu plano.</p><ul class="planos">' +
@@ -492,13 +558,13 @@
       if (n && s.agenda) history.go(-s.agenda);
     } else if (!n) {
       trilha = [p];
-      if (s.folha && !s.capa) history.replaceState({ agenda: 1 }, ""); // veio da folha, que fechou
-      else history.pushState({ agenda: 1 }, "");
+      if (s.folha && !s.capa) history.replaceState({ tela: atual, agenda: 1 }, ""); // veio da folha, que fechou
+      else history.pushState({ tela: atual, agenda: 1 }, "");
     } else if (trilha[n - 1] < 0) { // a lista de médicos acabou de chegar: ainda é a primeira tela
       trilha[n - 1] = p;
     } else if (p > trilha[n - 1]) {
       trilha.push(p);
-      history.pushState({ agenda: n + 1 }, "");
+      history.pushState({ tela: atual, agenda: n + 1 }, "");
     } else if (p < trilha[n - 1]) { // Voltar da própria janela
       while (trilha.length > 1 && trilha[trilha.length - 2] >= p) trilha.pop();
       trilha[trilha.length - 1] = p;
@@ -511,7 +577,7 @@
   olho.observe(agenda, { attributes: true, attributeFilter: ["data-passo"] });
 
   function voltaNaAgenda(n) { // n: em que entrada da trilha o voltar do celular parou (0 = antes da janela)
-    if ($(".ag-marcando:not([hidden])", agenda)) return history.pushState({ agenda: trilha.length }, ""); // marcando: espera
+    if ($(".ag-marcando:not([hidden])", agenda)) return history.pushState({ tela: atual, agenda: trilha.length }, ""); // marcando: espera
     if (!n || agenda.classList.contains("is-feito")) {
       if (!n) trilha = [];
       return $(".ag-fechar", agenda).click();
@@ -524,27 +590,32 @@
 
   document.addEventListener("click", function (e) {
     if (e.composedPath().indexOf(agenda) >= 0) return; // pelo caminho: ela redesenha a lista e o botão tocado já saiu da página
-    var t = e.target.closest("[data-ir],[data-esp],[data-medico],[data-unidade],[data-exame],[data-folha],[data-fechar],[data-voltar],[data-desce],[data-lista],[data-agenda]");
+    var t = e.target.closest("[data-ir],[data-esp],[data-medico],[data-unidade],[data-exame],[data-cir],[data-tema],[data-folha],[data-fechar],[data-voltar],[data-volta-pagina],[data-desce],[data-lista],[data-serv],[data-agenda]");
     if (!t) return;
     if (t.hasAttribute("data-agenda")) { if (folha.contains(t)) fecha(true); return; } // quem abre a janela é o agenda.js
     if (t.hasAttribute("data-fechar")) return fecha();
     if (t.hasAttribute("data-voltar")) return history.state && history.state.capa ? history.back() : fechaCapa();
     if (t.hasAttribute("data-desce")) return t.closest(".capa-topo").nextElementSibling.scrollIntoView({ behavior: QUIETO.matches ? "auto" : "smooth", block: "start" });
+    if (t.hasAttribute("data-volta-pagina")) return history.state && history.state.tela === atual ? history.back() : ir("inicio");
     if (t.dataset.lista) { aba = t.dataset.lista; return mostra(); }
+    if (t.dataset.serv) { serv = t.dataset.serv; return mostraServicos(); }
     if (t.dataset.esp) return folhaEsp(t.dataset.esp);
     if (t.dataset.medico) return abreCapa("m:" + t.dataset.medico + (t.dataset.area ? ":" + t.dataset.area : ""), $("img", t));
     if (t.dataset.unidade) return abreCapa("u:" + t.dataset.unidade, $("img", t));
-    if (t.dataset.exame) return folhaExame(+t.dataset.exame);
+    if (t.dataset.exame) return folhaExame(D.exames[t.dataset.exame]);
+    if (t.dataset.cir) return folhaCirurgia(D.cirurgias[t.dataset.cir]);
+    if (t.dataset.tema) return folhaCirurgia(D.olhos[t.dataset.tema]);
     if (t.dataset.folha) return folhaConvenios();
     if (e.metaKey || e.ctrlKey || e.shiftKey) return; // abrir em outra aba
     e.preventDefault();
     if (t.dataset.aba) { aba = t.dataset.aba; q.value = ""; mostra(); }
-    ir(t.dataset.ir);
+    ir(t.dataset.ir, false, t.matches(".banner") && $("img", t));
   });
   // a foto grande começa a baixar já no toque
   document.addEventListener("pointerdown", function (e) {
-    var t = e.target.closest("[data-medico]"), d = t && conhecidos[t.dataset.medico];
+    var t = e.target.closest("[data-medico],.banner[data-ir]"), d = t && conhecidos[t.dataset.medico];
     if (d && d.foto) new Image().src = fotoGrande(d);
+    if (t && t.dataset.ir) $("img", fotoDe(t.dataset.ir)).loading = "eager";
   }, { passive: true });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape" || agendando()) return;
@@ -556,13 +627,15 @@
     if (s.capa) { if (s.capa !== quem) abreCapa(s.capa, null, true); return; }
     fechaCapa(e.hasUAVisualTransition); // no gesto de voltar o próprio celular já anima
     if (!s.folha) fecha(true);
-    ir(cdTela(), true);
+    ir(cdTela(), true, null, e.hasUAVisualTransition);
   });
 
   /* ------------------------------------------------------------ começo */
 
+  if (location.hash === "#medicos") aba = "medicos"; // o "Ver todos" do Meus agendamentos
   desenhaGente();
   mostra();
+  mostraServicos();
   tom();
   var antes = history.state || {}; // recarregou, ou voltou de outra página
   if (antes.capa) abreCapa(antes.capa, null, true);
@@ -570,11 +643,12 @@
   if (location.hash === "#convenios" && !antes.folha) folhaConvenios();
   if (location.hash === "#cardfacil") $(".cartao-cf").scrollIntoView({ block: "center" });
   atualizaMedicos();
-  // com a página pronta, já baixa os objetos da tela de exames, que é a mais usada (menos para quem economiza dados)
+  // com a página pronta, já baixa a foto da tela de exames, que é a mais usada, e as dos slides e das páginas deles
+  // (menos para quem economiza dados)
   window.addEventListener("load", function () {
     setTimeout(function () {
       if (navigator.connection && navigator.connection.saveData) return;
-      $$("#tela-exames img").forEach(function (i) { i.loading = "eager"; });
+      $$("#tela-exames img, .slides img, .tela-foto .capa-foto img").forEach(function (i) { i.loading = "eager"; });
     }, 1000);
   });
 })();

@@ -6,9 +6,13 @@
      aqui e no agenda.js. Trocou o arquivo de alguém, suba o FOTOS_V no app.js: o celular guarda as fotos por 30 dias.
    - abertas: quem tem a foto da tela cheia mais aberta que a redondinha. Precisa também de um app/medicos/g/<nome>-p.jpg
      pequeno (200x250), que segura o lugar enquanto a grande baixa.
+   - cirurgias e exames: só entra o que tem registro na agenda da clínica (conferido em 28/12/2026). "busca" são outras
+     palavras que levam ao item na tela Buscar e não aparecem para ninguém.
    - medicos: lista de reserva, de 28/12/2026. Ao abrir, o app busca na agenda quem está atendendo e troca por ela; daqui
      continuam valendo a grafia do nome (a agenda vem sem alguns acentos) e a ordem. */
 window.DADOS = {
+ // "Quem atende aqui": o primeiro médico com foto de cada uma destas, nesta ordem e sem repetir
+ "destaques": ["Cardiologia", "Dermatologia", "Oftalmologia", "Ginecologia e Obstetrícia", "Ortopedia e Traumatologia", "Reumatologia", "Clínica Geral", "Psiquiatria", "Coloproctologia", "Nutrição"],
  "apelidos": {
   "angiologia": "Cirurgia Vascular",
   "ginecologia": "Ginecologia e Obstetrícia",
@@ -80,6 +84,47 @@ window.DADOS = {
   { "nome": "Psicopedagogia", "texto": "Cuida da forma como a pessoa aprende. Ajuda crianças, jovens e adultos com dificuldade de leitura, escrita, atenção e aprendizado na escola ou no trabalho." },
   { "nome": "Psiquiatria", "texto": "Especialidade médica que cuida da saúde mental. Diagnostica e trata depressão, ansiedade, insônia, transtorno bipolar, TDAH e outras condições, e receita remédios quando é preciso." },
   { "nome": "Reumatologia", "texto": "Cuida das articulações, dos músculos e do sistema de defesa do corpo. Trata artrite, artrose, gota, fibromialgia, lúpus e outras doenças que causam dor e inflamação." }
+ ],
+ "cirurgias": [
+  { "nome": "Cirurgia de catarata", "curta": "Troca da lente opaca do olho", "texto": "A catarata deixa opaco o cristalino, a lente natural do olho. A cirurgia troca essa lente por uma artificial.", "area": "Olhos", "esp": "Oftalmologia", "busca": "cristalino lente" },
+  { "nome": "Laser depois da catarata", "curta": "Capsulotomia YAG laser", "texto": "Procedimento a laser, sem cortes, indicado quando a cápsula que segura a lente fica opaca depois da cirurgia de catarata.", "area": "Olhos", "esp": "Oftalmologia", "busca": "capsulotomia yag" },
+  { "nome": "Cirurgia das pálpebras", "curta": "Blefaroplastia", "texto": "Retira o excesso de pele e as bolsas ao redor dos olhos. A pálpebra caída também pode ser corrigida na mesma cirurgia.", "area": "Olhos", "esp": "Oftalmologia", "busca": "blefaroplastia pálpebra caída ptose" },
+  { "nome": "Injeção no olho", "curta": "Injeção intravítrea", "texto": "A injeção leva o remédio até perto da retina, a camada do fundo do olho. É usada em algumas doenças da retina, com o olho anestesiado.", "area": "Olhos", "esp": "Oftalmologia", "busca": "intravítrea retina" },
+  { "nome": "Laser na retina", "curta": "Fotocoagulação a laser", "texto": "Laser aplicado na retina, a camada do fundo do olho que capta as imagens. É uma das opções de tratamento quando o diabetes atinge a retina.", "area": "Olhos", "esp": "Oftalmologia", "busca": "fotocoagulação diabetes" },
+  { "nome": "Carne crescida no olho", "curta": "Cirurgia de pterígio", "texto": "A cirurgia retira o pterígio, um tecido que cresce no branco do olho. Ele pode avançar sobre a córnea, a parte transparente da frente.", "area": "Olhos", "esp": "Oftalmologia", "busca": "cirurgia pterígio" },
+  { "nome": "Extração de dente", "curta": "Inclui a retirada do siso", "texto": "É feita em dente permanente, dente de leite e siso. Também retira resto de raiz que ficou na gengiva.", "area": "Dentes", "esp": "Odontologia", "busca": "arrancar tirar siso" },
+  { "nome": "Tratamento de canal", "curta": "Limpeza por dentro do dente", "texto": "Retira a polpa, conhecida como nervo do dente, quando ela inflama ou infecciona. Depois, o canal é limpo e fechado.", "area": "Dentes", "esp": "Odontologia", "busca": "dente nervo" },
+  { "nome": "Infiltração", "curta": "Injeção no local da dor", "texto": "O ortopedista injeta o medicamento direto na junta (articulação) ou no ponto dolorido.", "area": "Ossos e articulações", "esp": "Ortopedia e Traumatologia", "busca": "injeção joelho ombro junta ortopedia" }
+ ],
+ "exames": [
+  { "nome": "Tomografia", "curta": "Inclui as artérias do coração", "texto": "Mostra por dentro o crânio, a face, o tórax, o abdome e a coluna. Feita em Timóteo, inclui a angiotomografia das coronárias, as artérias do coração.", "area": "Imagem", "busca": "tc angiotomografia coronárias" },
+  { "nome": "Ultrassom", "curta": "Abdome, tireoide e outros", "texto": "Usa ondas de som para formar imagens do abdome, dos rins, da tireoide e dos ombros. Inclui o transvaginal e o da gravidez.", "area": "Imagem", "busca": "ultrassonografia usg abdome tireoide transvaginal gravidez" },
+  { "nome": "Doppler das veias e artérias", "curta": "Pescoço e pernas", "texto": "Ultrassom que mostra como o sangue passa pelas veias e artérias. No pescoço, examina as carótidas, que levam sangue para o cérebro.", "area": "Imagem", "busca": "ultrassom vascular carótidas varizes" },
+  { "nome": "Eletrocardiograma", "curta": "O eletro do coração", "texto": "Registra a atividade elétrica do coração. Para isso, pequenos sensores são colocados no peito, nos braços e nas pernas.", "area": "Coração", "busca": "ecg" },
+  { "nome": "Ecocardiograma", "curta": "Ultrassom do coração", "texto": "Mostra em imagens o coração batendo e a passagem do sangue dentro dele. É feito pela cardiologia da clínica.", "area": "Coração", "busca": "ecodoppler ultrassom coração" },
+  { "nome": "Teste ergométrico", "curta": "O teste na esteira", "texto": "Avalia o coração durante o esforço. Você caminha na esteira e o médico acompanha os batimentos, a pressão e o que você sente.", "area": "Coração", "busca": "esteira esforço coração" },
+  { "nome": "Holter 24 horas", "curta": "Batimentos do coração", "texto": "Você passa 24 horas com um aparelho preso ao corpo, que grava os batimentos do coração.", "area": "Coração", "busca": "batimentos coração" },
+  { "nome": "Pressão em 24 horas (MAPA)", "curta": "Aparelho com braçadeira", "texto": "Um aparelho com braçadeira mede a pressão várias vezes, de dia e de noite. MAPA é a sigla de Monitorização Ambulatorial da Pressão Arterial.", "area": "Coração", "busca": "coração monitorização" },
+  { "nome": "Exames de sangue e urina", "curta": "Coleta feita na clínica", "texto": "A clínica faz a coleta de sangue, urina e outros materiais e envia ao laboratório responsável.", "area": "Laboratório", "busca": "laboratório coleta hemograma colesterol" },
+  { "nome": "Endoscopia", "curta": "Esôfago e estômago", "texto": "Uma câmera fina e flexível mostra por dentro o esôfago, o estômago e o começo do intestino. Há sala de repouso para depois do exame.", "area": "Digestivo", "busca": "digestiva estômago esôfago" },
+  { "nome": "Colonoscopia", "curta": "Intestino grosso", "texto": "Examina o intestino grosso por dentro com uma câmera flexível. Pede preparo em casa, com orientação da clínica.", "area": "Digestivo", "busca": "intestino" },
+  { "nome": "Eletroencefalograma", "curta": "O eletro da cabeça", "texto": "Pequenos sensores na cabeça registram a atividade elétrica do cérebro. Você fica parado, em repouso, durante o exame.", "area": "Cérebro e sono", "busca": "eeg cabeça cérebro" },
+  { "nome": "Exame do sono", "curta": "Polissonografia", "texto": "Na polissonografia, um aparelho registra a respiração e outros sinais enquanto você dorme. Ajuda a investigar a apneia, quando a respiração para durante o sono.", "area": "Cérebro e sono", "busca": "polissonografia apneia" },
+  { "nome": "Espirometria", "curta": "Mede o ar dos pulmões", "texto": "Você sopra em um aparelho que mede o ar dos pulmões. É a prova de função pulmonar, usada para investigar asma, bronquite e falta de ar.", "area": "Pulmão", "busca": "pulmão função pulmonar respiração" },
+  { "nome": "Mapeamento de retina", "curta": "Exame do fundo do olho", "texto": "O médico examina toda a retina, no fundo do olho, com uma luz e uma lente. Um colírio dilata a pupila, e a visão fica embaçada por algumas horas.", "area": "Olhos", "busca": "fundo do olho" },
+  { "nome": "Foto do fundo do olho", "curta": "Retinografia", "texto": "A retinografia é uma fotografia colorida da retina. Serve para registrar como ela está e comparar ao longo do tempo.", "area": "Olhos", "busca": "retinografia retina" },
+  { "nome": "Tomografia do olho (OCT)", "curta": "Imagem da retina em camadas", "texto": "Tomografia de coerência óptica: imagem em camadas da retina e do nervo óptico, sem contato com o olho. Usada em doenças da retina e no glaucoma.", "area": "Olhos", "busca": "coerência óptica retina" },
+  { "nome": "Medida da pressão do olho", "curta": "Tonometria e gonioscopia", "texto": "A tonometria mede a pressão do olho, uma vez ou ao longo do dia. A gonioscopia examina por onde o líquido do olho escoa, e as duas ajudam a investigar o glaucoma.", "area": "Olhos", "busca": "tonometria gonioscopia glaucoma" },
+  { "nome": "Campo visual", "curta": "Visão do centro e das beiradas", "texto": "Feito no computador, busca falhas na visão que você ainda não percebeu, principalmente nas beiradas. Ajuda a descobrir e a acompanhar o glaucoma.", "area": "Olhos", "busca": "campimetria glaucoma visão" },
+  { "nome": "Exames para operar a catarata", "curta": "Biometria e microscopia especular", "texto": "Medidas do olho feitas antes da cirurgia de catarata. Ajudam o médico a planejar o procedimento e a calcular a lente que vai dentro do olho.", "area": "Olhos", "busca": "biometria microscopia especular" },
+  { "nome": "Exames da córnea", "curta": "Topografia e paquimetria", "texto": "A topografia mostra a curva da córnea, a parte transparente da frente do olho. A paquimetria mede a espessura dela.", "area": "Olhos", "busca": "topografia paquimetria" },
+  { "nome": "Ultrassom do olho", "curta": "Ultrassonografia ocular", "texto": "Mostra as estruturas de dentro do olho quando não dá para enxergá-las direto, por exemplo em cataratas muito densas.", "area": "Olhos", "busca": "ultrassonografia ocular" }
+ ],
+ "olhos": [
+  { "nome": "Retina", "curta": "Fundo do olho", "texto": "Avaliação e acompanhamento da retina, a camada do fundo do olho que capta as imagens.", "esp": "Oftalmologia", "foto": "o1.webp", "pos": "36% 50%" },
+  { "nome": "Catarata", "curta": "Visão embaçada", "texto": "Troca do cristalino que ficou opaco por uma lente artificial. A indicação é feita na consulta.", "esp": "Oftalmologia", "foto": "o2.webp", "pos": "46% 50%" },
+  { "nome": "Glaucoma", "curta": "Pressão do olho", "texto": "Diagnóstico e controle da pressão do olho e do nervo óptico. No início, costuma não dar sintomas.", "esp": "Oftalmologia", "foto": "o3.webp", "pos": "64% 50%" },
+  { "nome": "Pálpebras", "curta": "Blefaroplastia", "texto": "Cirurgia das pálpebras que retira o excesso de pele e as bolsas ao redor dos olhos.", "esp": "Oftalmologia", "foto": "o4.webp", "pos": "55% 50%" }
  ],
  "medicos": [
   { "nome": "Dra. Amanda Marques Rodrigues", "esp": ["Ginecologia e Obstetrícia"], "cidades": ["Timóteo"] },

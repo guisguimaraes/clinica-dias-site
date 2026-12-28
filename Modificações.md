@@ -2,19 +2,36 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
+## 28/12/2026: slides no início do celular, páginas novas e WhatsApp no lugar do telefone
+
+- **WhatsApp no site inteiro, celular e computador:** todo "ligar" virou conversa no WhatsApp (31) 3849-6156. Continuam como ligação só o 192 (SAMU) e o botão dentro do passeio 3D, que não foi mexido. A mensagem pronta é sempre genérica ("quero agendar", "quero falar com a unidade de Ipatinga"): **nunca pode levar especialidade, médico ou exame**, porque o endereço do link pode ir para o Clarity. No app, os links saem da função `zap()` do `app.js`.
+- **Ipatinga usa o mesmo número**, com o nome da unidade na mensagem. O (31) 99745-4281 saiu do site.
+- **Três slides no início do celular:** resultado de exames, especialidades e cirurgias, e Centro Oftalmológico. Dão uma volta sozinhos e param no primeiro. Qualquer toque para de vez. O resultado de exames fica em primeiro de propósito: é o mais usado.
+- **Duas telas novas (`p2` e `p3`):** abrem pelos slides, com a foto crescendo até virar o topo. O nome é neutro e o endereço não muda, porque os dois iriam para o Clarity. A tela aberta fica no histórico (`history.state.tela`).
+- **Páginas de dentro com o mesmo layout do app:** Meus agendamentos, A clínica, Atendimento, Privacidade e 404 ganharam versão própria em `site/app/` (`paginas.css`, `paginas.js` e, só no Meus agendamentos, `agendamentos.js`). O endereço é o mesmo de sempre. Saiu das páginas da raiz o que era só do celular.
+- **Meus agendamentos no celular:** faz tudo o que a página do computador faz, com as mesmas rotas da agenda. A sessão fica só na aba (`sessionStorage`) e some ao fechar. **Não carrega o Clarity**, igual à do computador, e não pode carregar.
+- **A política existe duas vezes** (`privacidade.html` e `app/privacidade.html`), com o mesmo texto. `ferramentas/confere-celular.py` acusa se uma mudar e a outra não.
+- **Tela de exames:** foto realista (`app/exames.webp`) no lugar dos objetos 3D.
+- **Unidades no celular:** "Timóteo, Portaria 1", "Timóteo, Portaria 2" e "Ipatinga", com o mesmo endereço em todas as telas. A lista fica no `js/agenda.js` (`UNIDADES_APP`), vale na janela de agendar e no Meus agendamentos, e só no celular. No computador continua o que vem da agenda.
+- **Fotos novas do celular:** `app/recepcao.webp` é a `img/recepcao.webp` com o branco corrigido, no mesmo tamanho.
+- **Topo do início:** logo na esquerda, Meus agendamentos e WhatsApp juntos na direita.
+- **Textos das telas novas:** listas `cirurgias`, `exames` e `olhos` do `dados.js`. Só entrou o que tem registro na agenda da clínica, conferido no Feegow. O campo `busca` são outras palavras que levam ao item na tela Buscar. Os textos do Centro Oftalmológico são os do site do COD. A lista de exames da tela Exames é a mesma.
+- **Fotos dos slides:** `app/slides/s1` a `s3` (cartão, 2400×1080, casal na metade direita) e `p2` e `p3` (topo da tela, 1440×1900). Saíram das duas fotos da equipe (`s1` da de jaleco, as outras da de roupa social), com a parede trocada para o petróleo do site. Em `p2`, a manga da direita foi completada: na foto original tem outra pessoa na frente. `o1` a `o4` são as ilustrações do site do COD.
+- `agenda.js` foi para `?v=9`, `meus-agendamentos.js` para `?v=4` e `site.js` ganhou `?v=2`. Se a internet cai no meio, o aviso agora sai em português.
+
 ## 28/12/2026: versão de celular com cara de app
 
 Quem abre o site no celular vê uma versão com barra embaixo (Início, Buscar, Agendar, Exames e Mais), tela de resultado de exames e tela cheia de cada médico. **Computador e tablet continuam iguais**: as páginas foram comparadas por imagem antes e depois, sem diferença.
 
-- **Onde fica:** pasta `site/app/`. `index.html` (as quatro telas), `app.css`, `app.js`, `dados.js` (textos, grafia dos nomes e lista de reserva) e `barra.css` (barra, agenda, aviso de cookies e topo das páginas de dentro).
-- **Quem decide é o aparelho:** o `.htaccess` entrega `app/index.html` em `/` e `/exames.html` quando o navegador é de celular (`iPhone|iPod|Android.*Mobile`). O endereço não muda, e o `Vary: User-Agent` avisa o Google. As páginas de dentro (A clínica, Atendimento, Meus agendamentos, Privacidade e 404) são os mesmos arquivos: um script no `<head>` faz o mesmo teste e liga a barra. **Ao mudar o teste, mude nos três lugares:** `.htaccess`, `<head>` das cinco páginas e `vite.config.js`.
-- **Desligar rápido:** comentar as duas últimas linhas do bloco "Celular" no `.htaccess`. A página inicial e a de exames voltam a ser as de antes no celular.
+- **Onde fica:** pasta `site/app/`. `index.html` (as telas), `app.css`, `app.js`, `dados.js` (textos, grafia dos nomes e lista de reserva), `slides/` (fotos dos slides) e `barra.css` (medidas, barra, agenda e aviso de cookies, em todas as páginas do celular).
+- **Quem decide é o aparelho:** o `.htaccess` entrega `app/index.html` em `/` e `/exames.html` quando o navegador é de celular (`iPhone|iPod|Android.*Mobile`). O endereço não muda, e o `Vary: User-Agent` avisa o Google. **Ao mudar o teste, mude nos dois lugares:** `.htaccess` e `vite.config.js`.
+- **Desligar rápido:** comentar as quatro últimas linhas do bloco "Celular" no `.htaccess`. O celular volta a receber as páginas da raiz.
 - **Médicos:** a lista vem da agenda a cada visita. Quem entra ou sai no Feegow muda sozinho. Se a agenda não responder, vale a do `dados.js`. Especialidade nova aparece sem texto até alguém escrever no `dados.js`.
 - **Foto de médico nova:** `app/medicos/p/<nome>.jpg` (redondinha, 400×500) e `app/medicos/g/<nome>.jpg` (tela cheia, 1440×1800), e o nome na lista `fotos` do `dados.js`. **Não reduzir nem comprimir.** Trocou a foto de alguém, aumente o `FOTOS_V` no `app.js`, porque o celular guarda as fotos por 30 dias.
 - **Fotos dos médicos trocadas em 28/12/2026:** as de antes vinham das miniaturas de 200×250 da agenda, e abriam borradas na tela cheia. As de agora saíram das fotos grandes de cada um. O enquadramento da redondinha não mudou. Cinco (lista `abertas` do `dados.js`) aparecem mais abertas na tela cheia, para usar a foto toda. A do Dr. Humberto é pequena na origem: se a clínica mandar uma maior, trocar.
 - **Agenda:** é a mesma janela do site. O `agenda.js` ganhou `data-agenda-medico` (abre com o médico escolhido) e `data-passo` (em que passo está). No celular, o botão voltar desfaz um passo por vez e não sai do site. Foi para `?v=8`.
 - **Clarity:** no app, o que mostra especialidade, médico, exame ou busca tem `data-clarity-mask`, e nada disso aparece no endereço. O aviso de cookies espera na tela de exames, para não tapar o botão do resultado. Conferido lendo o que seria enviado.
-- **Ao mudar:** aumente o `?v` do arquivo no `app/index.html`. O do `barra.css` também está nas cinco páginas de dentro.
+- **Ao mudar:** aumente o `?v` do arquivo no `app/index.html` e nas outras páginas de `app/` que o usam (o `ferramentas/confere-celular.py` mostra se faltou alguma).
 
 ## 23/12/2026: Microsoft Clarity (mapa de calor e gravação das visitas)
 

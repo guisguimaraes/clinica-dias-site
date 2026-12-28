@@ -1,7 +1,7 @@
 /* Adaptado do site do COD para a Clínica Dias (todas as especialidades).
    "Meus agendamentos": a pessoa entra com CPF + data de nascimento (os mesmos do cadastro
    na Clínica Dias) e vê as próximas consultas e o histórico. Consultas podem ser canceladas
-   ou remarcadas aqui; exames e cirurgias, só pelo telefone.
+   ou remarcadas aqui; exames e cirurgias, só pelo WhatsApp.
    A sessão (um código aleatório do servidor) fica no sessionStorage: some ao fechar a aba
    e expira sozinha em 30 minutos sem uso. */
 (function () {
@@ -28,7 +28,10 @@
   var MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   var SEMANA_LONGA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
   var SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-  var TEL = '<a href="tel:+553138496156">(31) 3849-6156</a>';
+  // WhatsApp da clínica: ZAP_AGENDAR é para marcar; ZAP_LINK, para o resto. A mensagem pronta nunca leva dado da consulta.
+  var ZAP = "WhatsApp (31) 3849-6156";
+  var ZAP_LINK = '<a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias." target="_blank" rel="noopener noreferrer">' + ZAP + "</a>";
+  var ZAP_AGENDAR = '<a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20agendar." target="_blank" rel="noopener noreferrer">' + ZAP + "</a>";
 
   var S = { sessao: ler(), proximas: null, historico: null, erroLista: "", aviso: null, aberto: null, desde: 0, animar: false };
   var relogio = null;
@@ -82,23 +85,31 @@
     return u ? { nome: u.nome, endereco: u.endereco } : { nome: a.unidade, endereco: "" };
   }
 
+  // Os avisos que vêm da ponte (agenda/servidor.py) ainda dizem "ligue para (31) 3849-6156": na tela viram WhatsApp.
+  function semLigar(texto) {
+    return String(texto).replace(/(l)igue para (?=\(31\) 3849-6156)/gi, function (tudo, l) {
+      return (l === "L" ? "Chame" : "chame") + " no WhatsApp ";
+    });
+  }
   function pedir(metodo, caminho, corpo) {
     var h = { Accept: "application/json" };
     if (corpo) h["Content-Type"] = "application/json";
     if (S.sessao) h.Authorization = "Bearer " + S.sessao.token;
-    return fetch(API + caminho, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined }).then(
+    return fetch(API + caminho, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined }).catch(function () {
+      throw new Error("Sem conexão com a agenda. Confira a internet e tente de novo.");
+    }).then(
       function (r) {
         return r
           .json()
           .catch(function () {
-            return { erro: "A agenda está fora do ar agora. Tente mais tarde ou ligue para " + "(31) 3849-6156." };
+            return { erro: "A agenda está fora do ar agora. Tente mais tarde ou chame no " + ZAP + "." };
           })
           .then(function (j) {
             if (r.status === 401 && S.sessao) {
               sairLocal("Sua sessão terminou. Entre de novo para ver as suas consultas.");
               throw new Error("sessao");
             }
-            if (!r.ok || j.erro) throw new Error(j.erro || "Algo deu errado. Tente de novo.");
+            if (!r.ok || j.erro) throw new Error(j.erro ? semLigar(j.erro) : "Algo deu errado. Tente de novo.");
             return j;
           });
       }
@@ -135,7 +146,7 @@
       "<p>São os dados do seu cadastro na Clínica Dias. Não precisa criar senha.</p>" +
       '<ul class="meus__perks">' +
       "<li>Veja as próximas consultas, com dia, hora, médico e unidade.</li>" +
-      "<li>Remarque ou cancele uma consulta sem precisar ligar.</li>" +
+      "<li>Remarque ou cancele uma consulta por aqui mesmo.</li>" +
       "<li>Confira o histórico dos últimos 12 meses.</li>" +
       "</ul>" +
       "</div>" +
@@ -219,7 +230,7 @@
         atualizarHistorico();
       })
       .catch(function (e) {
-        if (e.message === "sessao") return;
+        if (e.message === "sessao" || !S.sessao) return; // a sessão acabou no outro pedido: o aviso dele fica na tela
         S.historico = [];
         atualizarHistorico();
       });
@@ -253,12 +264,12 @@
       });
       html += ativas.length
         ? '<ul class="meus__list' + (S.animar ? " is-entrando" : "") + '">' + ativas.map(cartao).join("") + "</ul>"
-        : '<div class="agenda__empty"><strong>Você não tem consultas marcadas.</strong><p>Para marcar, use o botão Agendar consulta ou ligue para ' + TEL + ".</p></div>";
+        : '<div class="agenda__empty"><strong>Você não tem consultas marcadas.</strong><p>Para marcar, use o botão Agendar consulta ou chame no ' + ZAP_AGENDAR + ".</p></div>";
     }
 
     html += '<h3 class="meus__title">Histórico <small>últimos 12 meses</small></h3>';
     html += '<div class="meus__histbox">' + historico() + "</div>";
-    html += '<p class="agenda__hint">Exames e cirurgias só podem ser alterados pelo telefone: ' + TEL + ".</p>";
+    html += '<p class="agenda__hint">Exames e cirurgias só podem ser alterados pelo ' + ZAP_LINK + ".</p>";
 
     var inicio = S.proximas === null && S.historico === null; // acabou de entrar: leva o foco ao título
     root.innerHTML = html;
@@ -356,8 +367,8 @@
         (a.pode_remarcar ? '<button type="button" class="botao botao-linha mcard__btn" data-acao="remarcar" data-id="' + a.id + '">Remarcar</button>' : "") +
         '<button type="button" class="mcard__cancel" data-acao="cancelar" data-id="' + a.id + '">Cancelar consulta</button>' +
         "</div>" +
-        (a.pode_remarcar ? "" : '<p class="mcard__phone">Para remarcar, ligue para ' + TEL + ".</p>")
-      : '<p class="mcard__phone">Para alterar, ligue para ' + TEL + ".</p>";
+        (a.pode_remarcar ? "" : '<p class="mcard__phone">Para remarcar, chame no ' + ZAP_LINK + ".</p>")
+      : '<p class="mcard__phone">Para alterar, chame no ' + ZAP_LINK + ".</p>";
     return (
       '<li class="mcard" data-id="' + a.id + '">' +
       '<div class="mcard__date" aria-hidden="true"><span class="mcard__day">' + d.getDate() + '</span><span class="mcard__mon">' + MESES[d.getMonth()] + "</span></div>" +
@@ -432,7 +443,7 @@
           painelRemarcar(a, p);
         })
         .catch(function () {
-          p.innerHTML = '<p class="agenda__error">Não conseguimos buscar os horários agora. Ligue para ' + TEL + '.</p><button type="button" class="mpanel__back" data-fechar>Fechar</button>';
+          p.innerHTML = '<p class="agenda__error">Os horários não carregaram. Chame no ' + ZAP_LINK + '.</p><button type="button" class="mpanel__back" data-fechar>Fechar</button>';
         });
       return;
     }
@@ -447,7 +458,7 @@
     });
     if (!dias.length) {
       p.innerHTML =
-        '<div class="agenda__empty"><strong>Sem horários livres nos próximos 30 dias.</strong><p>Ligue para ' + TEL + " que a recepção procura um encaixe.</p></div>" +
+        '<div class="agenda__empty"><strong>Sem horários livres nos próximos 30 dias.</strong><p>Chame no ' + ZAP_LINK + " que a recepção procura um encaixe.</p></div>" +
         '<button type="button" class="mpanel__back" data-fechar>Fechar</button>';
       return;
     }

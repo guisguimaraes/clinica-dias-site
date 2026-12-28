@@ -357,10 +357,11 @@
   }
 
   // como chegar: mapa de verdade inclinado (MapLibre, dados do OpenStreetMap via OpenFreeMap).
-  // A unidade escolhida (lista, pino) faz o mapa voar até ela, com ruas e prédios em 3D; o telefone e a rota acompanham.
+  // A unidade escolhida (lista, pino) faz o mapa voar até ela, com ruas e prédios em 3D; o WhatsApp e a rota acompanham.
   const abas = [...document.querySelectorAll('[data-chegar] [role="tab"]')];
   const caixa = document.querySelector('[data-mapa3d]');
-  const tel = document.querySelector('[data-chegar-tel]');
+  // data-chegar-tel e data-tel ficam no HTML porque o site.js antigo pode estar no cache do navegador por 1 dia
+  const zap = document.querySelector('[data-chegar-tel]');
   const rota = document.querySelector('[data-chegar-rota]');
   if (!abas.length || !caixa) return;
   const tela = caixa.querySelector('[data-mapa-tela]');
@@ -410,8 +411,8 @@
       v.el?.classList.toggle('ativo', ativo);
     }
     caixa.closest('[role="tabpanel"]')?.setAttribute('aria-labelledby', u.aba.id);
-    tel.href = `tel:${u.aba.dataset.tel}`;
-    tel.textContent = `Ligar para ${u.cidade}`;
+    zap.href = u.aba.dataset.zap;
+    zap.textContent = `WhatsApp de ${u.cidade}`;
     rota.href = `https://www.google.com/maps/dir/?api=1&destination=${u.aba.dataset.rota}`;
     if (voar) voa(u);
   };

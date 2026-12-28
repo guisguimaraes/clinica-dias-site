@@ -1,6 +1,6 @@
-/* Clínica Dias no celular com cara de app: medidas, barra de baixo, janela de agendar, aviso de cookies e o topo das
-   páginas de dentro. Só é baixado no celular (veja o .htaccess e o <head> das páginas): nada daqui vale no computador.
-   As telas (início, buscar, exames, mais) ficam no app.css. Ao mudar, aumente o ?v no app/index.html e nas páginas. */
+/* Clínica Dias no celular com cara de app: medidas, barra de baixo, janela de agendar e aviso de cookies, em todas as
+   páginas do celular (site/app/). Só é baixado no celular (quem escolhe é o .htaccess): nada daqui vale no computador.
+   As telas do início ficam no app.css e as páginas de dentro no paginas.css. Ao mudar, aumente o ?v em todas elas. */
 :root {
   --fundo: #F3F5F7;
   --agua: #DCE8EC;          /* petróleo da marca bem claro */
@@ -21,7 +21,6 @@
 /* bolas: o botão redondo que se repete */
 .bola { flex: none; display: grid; place-items: center; width: var(--bola); height: var(--bola); border-radius: 50%; color: var(--noite); transition: transform .14s ease-out; }
 .bola-cartao { background: var(--branco); box-shadow: var(--sombra); }
-.bola-linha { box-shadow: inset 0 0 0 1.7px var(--noite); }
 .bola:active { transform: scale(.94); }
 
 /* barra de baixo: branca, encostada na borda, com o vão do botão do meio */
@@ -41,6 +40,9 @@ html[data-tela=exames] { --vao: var(--capa); }
 .barra > a:active, .barra > button:active { transform: scale(.94); }
 @media (max-width: 335px) { :root { --lado: 16px; } .barra { padding-inline: 2px; grid-template-columns: 1fr 1fr 80px 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .barra *, .bola { transition: none; } }
+
+/* de uma página para a outra: a barra fica parada e o resto troca suave (o <head> dá o nome a ela só nessa hora) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 
 /* a janela de agendar que o site já tem, com a cara do app. Só visual: os passos e as regras são os mesmos */
 .ag { --ag-pad: 16px; }
@@ -107,22 +109,9 @@ button.ag-dia small, .ag-dia small { font-size: .62rem; letter-spacing: 0; text-
 @media (min-width: 350px) { .ag-pe__feito .botao { white-space: nowrap; } }
 .ag-gira { flex: none; }
 
-/* páginas de dentro (A clínica, Atendimento, Meus agendamentos, Privacidade e 404): saem o topo e o menu, entram Voltar
-   e a barra. No HTML os dois têm hidden, então só aparecem com este arquivo */
-.pagina-app, .pagina-app body { background: var(--fundo); }
-.pagina-app { -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(80px + var(--alto)); }
-.pagina-app body { padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
-.pagina-app .rodape { padding-bottom: calc(var(--barra) + 64px + var(--base)); }
-.pagina-app .topo { display: none !important; }
-.pagina-app .barra { display: grid; }
-.pagina-app .cabeca-dentro { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; min-height: 66px; padding: var(--alto) var(--lado) 0; background: var(--fundo); box-shadow: 0 6px 14px rgba(43, 65, 97, .10); }
-.cabeca-dentro .bola { position: absolute; left: var(--lado); }
-.cabeca-dentro .i { transform: scaleX(-1); }
-.cabeca-dentro img { width: 118px; height: auto; clip-path: inset(0 0 12% 0); }
-
 /* aviso de cookies: sai de trás da barra, encostado nela. Na tela de exames ele espera: ali o botão do resultado não pode ficar tapado */
-.app .aviso-cookies, .pagina-app .aviso-cookies { z-index: 19; left: 0; right: 0; bottom: 0; display: grid; gap: 12px; max-width: 520px; margin: 0 auto; padding: 20px 20px calc(var(--barra) + 52px + var(--base)); border: 0; border-radius: var(--canto) var(--canto) 0 0; box-shadow: 0 -6px 24px rgba(43, 65, 97, .14); }
-.app .aviso-cookies[hidden], .pagina-app .aviso-cookies[hidden], .app[data-tela=exames] .aviso-cookies { display: none; }
-.app .aviso-cookies p, .pagina-app .aviso-cookies p { font-size: .96rem; font-weight: 400; line-height: 1.4; color: #46536A; }
-.app .aviso-cookies__acoes, .pagina-app .aviso-cookies__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.app .aviso-cookies .botao, .pagina-app .aviso-cookies .botao { min-height: 48px; border-radius: 99px; font-size: 1rem; }
+.app .aviso-cookies{ z-index: 19; left: 0; right: 0; bottom: 0; display: grid; gap: 12px; max-width: 520px; margin: 0 auto; padding: 20px 20px calc(var(--barra) + 52px + var(--base)); border: 0; border-radius: var(--canto) var(--canto) 0 0; box-shadow: 0 -6px 24px rgba(43, 65, 97, .14); }
+.app .aviso-cookies[hidden], .app[data-tela=exames] .aviso-cookies { display: none; }
+.app .aviso-cookies p{ font-size: .96rem; font-weight: 400; line-height: 1.4; color: #46536A; }
+.app .aviso-cookies__acoes{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.app .aviso-cookies .botao{ min-height: 48px; border-radius: 99px; font-size: 1rem; }
