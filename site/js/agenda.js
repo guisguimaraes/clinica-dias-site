@@ -218,6 +218,10 @@
       return (l === "L" ? "Chame" : "chame") + " no WhatsApp ";
     });
   }
+  // o WhatsApp escrito dentro de um aviso vira link
+  function comZap(texto) {
+    return esc(texto).replace(ZAP, ZAP_LINK);
+  }
   function post(path, data) {
     return fetch(API + path, {
       method: "POST",
@@ -418,10 +422,12 @@
     else S.step = UNI;
   }
   function escolherUnidade(id) {
-    if (S.unidade !== id) limparDepois(HOR);
+    if (S.unidade !== id || S.slots === "erro") limparDepois(HOR);
     S.unidade = id;
     S.step = HOR;
-    // os preços e os convênios demoram no Feegow: já começam a vir enquanto a pessoa escolhe o horário
+    // os preços e os convênios demoram no Feegow: já começam a vir enquanto a pessoa escolhe o horário. O que falhou é pedido de novo
+    if (PRECOS[chavePreco()] === "erro") delete PRECOS[chavePreco()];
+    if (CONV[chaveConv()] && !CONV[chaveConv()].length) delete CONV[chaveConv()];
     carregarPrecos();
     carregarConvenios();
   }
@@ -495,6 +501,10 @@
   seguirBtn.addEventListener("click", function () {
     if (S.step === PAG && !validarPagamento()) return;
     if (S.step === DAD && !validarDados()) return;
+    if (S.step === REV && S.ocupado) {
+      S.slots = S.slot = S.dia = null;
+      return irPara(HOR);
+    }
     if (S.step === REV) return confirmar();
     S.step++;
     render();
@@ -515,6 +525,7 @@
   }
 
   function render() {
+    S.ocupado = false; // só vale enquanto o aviso de horário ocupado está na tela
     modal.setAttribute("data-passo", S.feito ? PASSOS.length : DATA ? S.step : -1); // o app/app.js lê para o voltar do celular
     modal.classList.toggle("is-feito", !!S.feito);
     modal.classList.toggle("is-rev", S.step === REV);
@@ -631,7 +642,7 @@
             : e.medicos;
           // só fotos de verdade na lista (iniciais pequenas viram ruído)
           var fotos = meds.filter(function (m) { return FOTOS.indexOf(slug(m.nome)) >= 0; }).slice(0, 4).map(function (m) { return avatar(m, "ag-foto--mini"); }).join("");
-          var sub = porNome ? meds.map(function (m) { return m.nome; }).join(", ") : e.medicos.length + (e.medicos.length === 1 ? " médico" : " médicos") + " com horário";
+          var sub = porNome ? meds.map(function (m) { return m.nome; }).join(", ") : e.medicos.length + (e.medicos.length === 1 ? " profissional" : " profissionais") + " com horário";
           return (
             '<li><button type="button" class="ag-esp' + (sel ? " is-sel" : "") + '" data-id="' + e.id + '" aria-pressed="' + sel + '">' +
             '<span class="ag-esp__nome">' + esc(e.nome) + "<small>" + esc(sub) + "</small></span>" +
@@ -706,7 +717,11 @@
     }
     var u = unidade(S.unidade);
     if (S.slots === "erro") {
-      corpo.innerHTML = '<div class="ag-vazio"><strong>Não conseguimos buscar os horários agora.</strong><p>Tente de novo ou chame no ' + ZAP_AGENDAR + ".</p></div>";
+      corpo.innerHTML = '<div class="ag-vazio"><strong>Não conseguimos buscar os horários agora.</strong><p>Tente de novo ou chame no ' + ZAP_AGENDAR + '.</p><button type="button" class="botao botao-laranja ag-denovo">Tentar de novo</button></div>';
+      corpo.querySelector(".ag-denovo").addEventListener("click", function () {
+        S.slots = null;
+        render();
+      });
       return;
     }
     if (!S.slots.length) {
@@ -933,7 +948,7 @@
     if (S.erroIdent) {
       var ei = corpo.querySelector(".ag-erro--ident");
       ei.hidden = false;
-      ei.textContent = S.erroIdent;
+      ei.innerHTML = comZap(S.erroIdent);
     }
 
     var form = corpo.querySelector("form");
@@ -1063,7 +1078,10 @@
 
   function mask(input, fn) {
     input.addEventListener("input", function () {
+      var antes = input.value.slice(0, input.selectionStart).replace(/\D/g, "").length, i = 0;
       input.value = fn(input.value);
+      while (i < input.value.length && antes > 0) if (/\d/.test(input.value[i++])) antes--;
+      if (document.activeElement === input) input.setSelectionRange(i, i);
     });
   }
   function lerDados() {
@@ -1092,6 +1110,8 @@
     var d = new Date(+m[3], +m[2] - 1, +m[1]);
     return d.getDate() === +m[1] && d < new Date() && +m[3] > 1900;
   }
+
+  window.cdCampos = { cpf: cpfValido, nascimento: nascimentoValido }; // o Meus agendamentos confere com as mesmas contas
 
   function validarDados() {
     if (!S.cad || S.cad === "buscando") {
@@ -1179,7 +1199,7 @@
         .catch(function (err) {
           if (el) {
             el.classList.add("is-erro");
-            el.textContent = (err && err.message) || "Não conseguimos conferir o convênio.";
+            el.innerHTML = comZap((err && err.message) || "Não conseguimos conferir o convênio.");
           }
         });
     } else if (S.pag === "convenio") {
@@ -1233,8 +1253,13 @@
         } else if (err.status === 409 && S.semResposta) {
           msg = "Pode ser que a sua consulta já tenha sido marcada na tentativa anterior. Confira em Meus agendamentos antes de escolher outro horário.";
         }
-        errEl.innerHTML = esc(msg || "Não conseguimos marcar. Tente de novo ou chame no " + ZAP + ".") +
+        errEl.innerHTML = comZap(msg || "Não conseguimos marcar. Tente de novo ou chame no " + ZAP + ".") +
           (S.semResposta ? ' <a href="/agendamentos.html" target="_blank" rel="noopener">Abrir Meus agendamentos</a>' : "");
+        if (err && err.status === 409 && !S.semResposta) {
+          S.ocupado = true;
+          seguirBtn.textContent = "Escolher outro horário";
+        }
+        errEl.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
       });
   }
 

@@ -88,7 +88,7 @@ window.DADOS = {
  "cirurgias": [
   { "nome": "Cirurgia de catarata", "curta": "Troca da lente opaca do olho", "texto": "A catarata deixa opaco o cristalino, a lente natural do olho. A cirurgia troca essa lente por uma artificial.", "area": "Olhos", "esp": "Oftalmologia", "busca": "cristalino lente" },
   { "nome": "Laser depois da catarata", "curta": "Capsulotomia YAG laser", "texto": "Procedimento a laser, sem cortes, indicado quando a cápsula que segura a lente fica opaca depois da cirurgia de catarata.", "area": "Olhos", "esp": "Oftalmologia", "busca": "capsulotomia yag" },
-  { "nome": "Cirurgia das pálpebras", "curta": "Blefaroplastia", "texto": "Retira o excesso de pele e as bolsas ao redor dos olhos. A pálpebra caída também pode ser corrigida na mesma cirurgia.", "area": "Olhos", "esp": "Oftalmologia", "busca": "blefaroplastia pálpebra caída ptose" },
+  { "nome": "Cirurgia das pálpebras", "zap": true, "curta": "Blefaroplastia", "texto": "Retira o excesso de pele e as bolsas ao redor dos olhos. A pálpebra caída também pode ser corrigida na mesma cirurgia.", "area": "Olhos", "esp": "Oftalmologia", "busca": "blefaroplastia pálpebra caída ptose" },
   { "nome": "Injeção no olho", "curta": "Injeção intravítrea", "texto": "A injeção leva o remédio até perto da retina, a camada do fundo do olho. É usada em algumas doenças da retina, com o olho anestesiado.", "area": "Olhos", "esp": "Oftalmologia", "busca": "intravítrea retina" },
   { "nome": "Laser na retina", "curta": "Fotocoagulação a laser", "texto": "Laser aplicado na retina, a camada do fundo do olho que capta as imagens. É uma das opções de tratamento quando o diabetes atinge a retina.", "area": "Olhos", "esp": "Oftalmologia", "busca": "fotocoagulação diabetes" },
   { "nome": "Carne crescida no olho", "curta": "Cirurgia de pterígio", "texto": "A cirurgia retira o pterígio, um tecido que cresce no branco do olho. Ele pode avançar sobre a córnea, a parte transparente da frente.", "area": "Olhos", "esp": "Oftalmologia", "busca": "cirurgia pterígio" },
@@ -124,7 +124,7 @@ window.DADOS = {
   { "nome": "Retina", "curta": "Fundo do olho", "texto": "Avaliação e acompanhamento da retina, a camada do fundo do olho que capta as imagens.", "esp": "Oftalmologia", "foto": "o1.webp", "pos": "36% 50%" },
   { "nome": "Catarata", "curta": "Visão embaçada", "texto": "Troca do cristalino que ficou opaco por uma lente artificial. A indicação é feita na consulta.", "esp": "Oftalmologia", "foto": "o2.webp", "pos": "46% 50%" },
   { "nome": "Glaucoma", "curta": "Pressão do olho", "texto": "Diagnóstico e controle da pressão do olho e do nervo óptico. No início, costuma não dar sintomas.", "esp": "Oftalmologia", "foto": "o3.webp", "pos": "64% 50%" },
-  { "nome": "Pálpebras", "curta": "Blefaroplastia", "texto": "Cirurgia das pálpebras que retira o excesso de pele e as bolsas ao redor dos olhos.", "esp": "Oftalmologia", "foto": "o4.webp", "pos": "55% 50%" }
+  { "nome": "Pálpebras", "zap": true, "curta": "Blefaroplastia", "texto": "Cirurgia das pálpebras que retira o excesso de pele e as bolsas ao redor dos olhos.", "esp": "Oftalmologia", "foto": "o4.webp", "pos": "55% 50%" }
  ],
  "medicos": [
   { "nome": "Dra. Amanda Marques Rodrigues", "esp": ["Ginecologia e Obstetrícia"], "cidades": ["Timóteo"] },

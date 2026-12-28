@@ -1662,6 +1662,7 @@
 .ag-vazio { padding: 22px; background: var(--pedra); }
 .ag-vazio strong { font-weight: 500; }
 .ag-vazio p { margin-top: 6px; color: var(--apagado); }
+.ag-denovo { margin-top: 18px; }
 .ag-carregando { display: flex; align-items: center; gap: 12px; padding: 34px 0; color: var(--apagado); }
 .ag-gira { width: 22px; height: 22px; border: 2px solid var(--linha); border-top-color: var(--laranja); border-radius: 50%; animation: ag-gira .8s linear infinite; }
 @keyframes ag-gira { to { transform: rotate(360deg); } }

@@ -2,6 +2,19 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
+## 28/12/2026 (noite): correções da revisão geral
+
+Nada mudou no visual aprovado. São consertos achados testando tudo de novo no celular e no computador.
+
+- **Meus agendamentos (celular e computador):** remarcar e cancelar mandam um pedido só, mesmo com toque repetido. Se a conexão cai depois de gravar, a lista é lida de novo e o aviso manda conferir antes de repetir. A resposta atrasada de quem já saiu não aparece para quem entrou depois. Depois de 30 minutos sem uso, a lista sai da tela. "Sair" limpa o CPF.
+- **CPF e nascimento:** o número errado é avisado antes de ir para o servidor, e corrigir no meio do campo não embaralha mais. As duas contas ficam no `agenda.js` (`window.cdCampos`), usadas também pelo Meus agendamentos.
+- **Janela de agendar:** botão "Tentar de novo" quando os horários não carregam, "Escolher outro horário" quando alguém marcou antes, e o WhatsApp escrito nos avisos virou link.
+- **Busca do celular:** entende frase ("dor nas costas", "exame de sangue"), primeiro e último nome do médico e mais palavras do dia a dia (campo `busca` e lista `APELIDOS` do `app.js`).
+- **Letra do celular aumentada (130% e 160%) e celular deitado:** o título dos slides não passa por cima do rosto, as abas e os cartões cabem na tela e o botão principal fica livre da barra. O teto é em pixels com `min()`: na letra normal fica igual.
+- **CardFácil:** o cartão diz "a partir de R$ 40, conforme o plano". **Exames:** a foto leva "Imagem ilustrativa.".
+- **Política:** diz que só o CPF fica na aba do navegador depois de marcar, e some quando ela é fechada.
+- Versões: `agenda.js` 10, `agenda.css` 4, `meus-agendamentos.js` 5, `app.js` 4, `app.css` 3, `dados.js` 4, `app/agendamentos.js` 2, `paginas.css` 2, `barra.css` 4.
+
 ## 28/12/2026: slides no início do celular, páginas novas e WhatsApp no lugar do telefone
 
 - **WhatsApp no site inteiro, celular e computador:** todo "ligar" virou conversa no WhatsApp (31) 3849-6156. Continuam como ligação só o 192 (SAMU) e o botão dentro do passeio 3D, que não foi mexido. A mensagem pronta é sempre genérica ("quero agendar", "quero falar com a unidade de Ipatinga"): **nunca pode levar especialidade, médico ou exame**, porque o endereço do link pode ir para o Clarity. No app, os links saem da função `zap()` do `app.js`.

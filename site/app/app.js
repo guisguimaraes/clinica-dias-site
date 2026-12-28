@@ -75,7 +75,7 @@
   // "Dr. Davidson Lourenço Dias" -> "davidson-lourenco-dias": o nome do arquivo da foto e o que a agenda recebe
   function chave(nome) { return limpa(semTitulo(nome)).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function iniciais(nome) { var p = semTitulo(nome).split(" "); return p[0][0] + p[p.length - 1][0]; }
-  function curto(nome) { var p = semTitulo(nome).split(" "); return (nome.match(/^Dra?\. /) || [""])[0] + p[0] + " " + p[p.length - 1]; }
+  function curto(nome) { var p = semTitulo(nome).replace(/ (Filho|Neto|J[uú]nior|Sobrinho)$/i, "").split(" "); return (nome.match(/^Dra?\. /) || [""])[0] + p[0] + " " + p[p.length - 1]; }
   function areaCurta(n) { return n.replace(" e Obstetrícia", "").replace(" e Traumatologia", "").replace("Pediatria Geral", "Pediatria"); }
 
   /* ------------------------------------------------------------ médicos e especialidades */
@@ -215,7 +215,12 @@
   /* ------------------------------------------------------------ busca: pelo nome, pelo médico ou pelo que a especialidade trata */
 
   var q = $("#q"), lista = $("[data-resultado]"), ajuda = $("[data-ajuda]"), aba = "especialidades";
-  var APELIDOS = { olho: "Oftalmologia", olhos: "Oftalmologia", vista: "Oftalmologia", dentista: "Odontologia", dente: "Odontologia", dentes: "Odontologia", oculista: "Oftalmologia", proctologista: "Coloproctologia", angiologista: "Cirurgia Vascular" };
+  var APELIDOS = { olho: "Oftalmologia", olhos: "Oftalmologia", vista: "Oftalmologia", dentista: "Odontologia", dente: "Odontologia", dentes: "Odontologia", oculista: "Oftalmologia", proctologista: "Coloproctologia", angiologista: "Cirurgia Vascular",
+    varises: "Cirurgia Vascular", verruga: "Dermatologia", gravida: "Ginecologia e Obstetrícia", gestante: "Ginecologia e Obstetrícia", "pre-natal": "Ginecologia e Obstetrícia",
+    rim: "Nefrologia", pulmao: "Pneumologia", peito: "Cardiologia", embacada: "Oftalmologia", tiroide: "Endocrinologia" };
+  // palavras que não dizem nada sozinhas: "dor nas costas" procura "costas"
+  var SOLTAS = /^(d[eoa]s?|n[oa]s?|em|[eoa]s?|com|pra|para|por|um|uma|meu|minha|dor|dores|dra?|doutora?|medic[oa]|exames?|cirurgias?|consulta|problemas?|doencas?|tratamento|tratar)$/;
+  function palavras(t) { return t.replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(function (p) { return p.length > 1 && !SOLTAS.test(p); }); }
 
   // onde o termo aparece no começo de uma palavra ("pele" não acha "impele")
   function comeco(texto, termo) {
@@ -224,6 +229,7 @@
   // quantas letras do começo batem: "cardiologista" e "cardiolo" acham Cardiologia, "pediatra" não traz Ortopedia
   function semelhanca(nome, t) {
     if (APELIDOS[t] === nome) return 99;
+    if (/ /.test(t) && comeco(nome, t) < 0) return 0; // frase: só vale inteira. As palavras são tentadas uma a uma no mostra()
     var min = Math.min(t.length, Math.max(4, Math.ceil(t.length * .45))), maior = comeco(nome, t) >= 0 ? t.length : 0;
     limpa(nome).split(" ").forEach(function (p) {
       var n = 0;
@@ -252,8 +258,8 @@
     return '<li><button type="button" class="item" data-medico="' + d.id + '">' + cara(d, "item-foto") + '<span class="item-t">' + esc(d.nome) +
       "<small>" + esc(d.esp.map(areaCurta).join(", ")) + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
   }
-  function mostra() {
-    var t = limpa(q.value.trim()), buscando = t.length >= 2, html, poucos = false;
+  function mostra(so) { // so: uma palavra da frase que não achou nada inteira
+    var frase = typeof so !== "string", t = frase ? limpa(q.value.trim()).replace(/\s+/g, " ") : so, buscando = t.length >= 2, html, poucos = false, ps = palavras(t);
     if (!buscando) {
       html = aba === "medicos"
         ? D.medicos.slice().sort(function (a, b) { return semTitulo(a.nome).localeCompare(semTitulo(b.nome), "pt"); }).map(linhaMed).join("")
@@ -263,7 +269,7 @@
         .filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; });
       var porNome = nomes.filter(function (x) { return x.n >= nomes[0].n - 2; }).map(function (x) { return x.e; });
       var porTexto = D.especialidades.filter(function (e) { return porNome.indexOf(e) < 0 && comeco(e.texto, t) >= 0; });
-      var gente = D.medicos.filter(function (d) { return limpa(d.nome).indexOf(t) >= 0; });
+      var gente = D.medicos.filter(function (d) { return limpa(d.nome).indexOf(t) >= 0 || (ps.length && ps.every(function (p) { return comeco(semTitulo(d.nome), p) >= 0; })); });
       // exame ou cirurgia com o termo no nome vem antes da especialidade achada pelo texto; só nas outras palavras ("busca"), depois
       var acha = function (noNome) {
         return [[D.exames, "exame"], [D.cirurgias, "cir"]].reduce(function (v, l) {
@@ -277,6 +283,8 @@
       html = porNome.map(function (e) { return linhaEsp(e); }).join("") + servicos.join("") +
         porTexto.map(function (e) { return linhaEsp(e, trecho(e.texto, t)); }).join("") + parecidos.join("") + gente.map(linhaMed).join("");
       poucos = !!html && porNome.length + servicos.length + porTexto.length + parecidos.length + gente.length < 5;
+      if (!html && frase && ps.some(function (p) { return p.length > 3; }) && (ps.length > 1 || ps[0] !== t)) // a palavra mais comprida primeiro
+        return ps.sort(function (a, b) { return b.length - a.length; }).some(function (p) { if (p.length < 4) return false; mostra(p); return !$(".nada", lista); });
       if (!html) html = '<li class="nada">Não achei nada com esse nome. Chame no <a' + link(ZAP) + ">WhatsApp</a> que a recepção te ajuda.</li>";
     }
     lista.innerHTML = html;
@@ -367,10 +375,22 @@
     bolinhas.forEach(function (b, i) { b.classList.toggle("ativa", i === n); });
   }, { passive: true });
   function paraSlides() { clearInterval(volta); }
+  // a fila andou no instante do toque: vale o slide que a pessoa estava vendo
+  var saiu = null, quando = 0;
+  slides.addEventListener("click", function (e) {
+    var b = e.target.closest(".banner"), certo = saiu;
+    saiu = null;
+    if (!certo || !b || b === certo || Date.now() - quando > 600) return;
+    e.preventDefault();
+    e.stopPropagation();
+    certo.click();
+  }, true);
   if (!QUIETO.matches) {
     volta = setInterval(function () {
       if (document.hidden || atual !== "inicio" || raiz.classList.contains("trava") || raiz.classList.contains("agendando")) return;
       passou++;
+      saiu = slides.querySelectorAll(".banner")[(passou - 1) % bolinhas.length];
+      quando = Date.now();
       slides.scrollTo({ left: passoSlide() * (passou % bolinhas.length), behavior: "smooth" });
       if (passou >= bolinhas.length) paraSlides();
     }, 6000);
@@ -383,7 +403,7 @@
 
   var capa = $("#capa"), rola = $("[data-capa]"), quem = "", origemCapa = null, imgOrigem = null;
   function play(h, i, t, extra) { return '<a class="play"' + link(h) + (extra || "") + '><span class="play-bola">' + ico(i) + "</span>" + t + "</a>"; }
-  function linhaZap(h, t) { return '<a class="linha-cartao"' + link(h) + '><span class="bola zap">' + ico("zap") + "</span><span>" + t + "<strong>WhatsApp " + NUMERO + "</strong></span></a>"; }
+  function linhaZap(h, t) { return '<a class="linha-cartao"' + link(h) + '><span class="bola zap">' + ico("zap") + "</span><span>" + t + "<strong>WhatsApp <span>" + NUMERO + "</span></strong></span></a>"; }
   var DESCE = '<button type="button" class="desce" data-desce>Ver mais' + ico("baixo") + "</button>";
 
   function htmlMedico(d, area) {
@@ -459,9 +479,9 @@
       capa.hidden = false;
       pintaCapa(id);
       raiz.classList.add("trava");
+      $(".capa-voltar").focus({ preventScroll: true });
     }, function () { return $(".capa-foto", capa); }, img);
     if (fechada && !(document.startViewTransition && img)) surge(capa);
-    $(".capa-voltar").focus({ preventScroll: true });
   }
   function fechaCapa(semAnimar) {
     if (capa.hidden) return;
@@ -479,6 +499,7 @@
   /* ------------------------------------------------------------ folha que sobe de baixo */
 
   var folha = $("#folha"), corpo = $(".folha-corpo"), miolo = $("[data-miolo]"), origem = null;
+  var abriu = 0;
   function folhaAberta() { return !folha.hidden && folha.classList.contains("aberta"); }
   function abre(html) {
     if (!folhaAberta()) {
@@ -486,8 +507,9 @@
       history.pushState({ tela: atual, folha: true }, "");
     }
     miolo.innerHTML = html;
-    miolo.scrollTop = 0;
+    abriu = Date.now();
     folha.hidden = false;
+    miolo.scrollTop = 0; // só vale com a folha já à mostra
     raiz.classList.add("trava");
     void corpo.offsetWidth; // desenha a folha embaixo antes de subir
     folha.classList.add("aberta");
@@ -518,10 +540,10 @@
       : "<p>Essa especialidade é marcada pelo WhatsApp.</p>") + ctaAgendar(nome));
   }
   function folhaExame(x) {
-    abre('<h2 id="folha-t">' + esc(x.nome) + "</h2><p>" + esc(x.texto) + "</p><p>Para saber o preparo e os horários, chame no WhatsApp.</p>" + ctaZap());
+    abre('<h2 id="folha-t">' + esc(x.nome) + "</h2><p>" + esc(x.texto) + "</p><p>Para saber a unidade, o preparo e os horários, chame no WhatsApp.</p>" + ctaZap());
   }
   function folhaCirurgia(x) { // e o que o centro oftalmológico trata: os dois começam pela consulta
-    abre('<h2 id="folha-t">' + esc(x.nome) + "</h2><p>" + esc(x.texto) + "</p><p>O primeiro passo é a consulta: o " + (x.esp === "Odontologia" ? "dentista" : "médico") + " examina e diz o que é indicado para você.</p>" + ctaAgendar(x.esp));
+    abre('<h2 id="folha-t">' + esc(x.nome) + "</h2><p>" + esc(x.texto) + "</p><p>O primeiro passo é a consulta: o " + (x.esp === "Odontologia" ? "dentista" : "médico") + " examina e diz o que é indicado para você.</p>" + (x.zap ? ctaZap() : ctaAgendar(x.esp))); // zap: quem faz não está na agenda do site
   }
   function folhaConvenios() {
     abre('<h2 id="folha-t">Convênios aceitos</h2><p>Na hora de agendar, a equipe confirma a cobertura do seu plano.</p><ul class="planos">' +
@@ -592,6 +614,7 @@
     if (e.composedPath().indexOf(agenda) >= 0) return; // pelo caminho: ela redesenha a lista e o botão tocado já saiu da página
     var t = e.target.closest("[data-ir],[data-esp],[data-medico],[data-unidade],[data-exame],[data-cir],[data-tema],[data-folha],[data-fechar],[data-voltar],[data-volta-pagina],[data-desce],[data-lista],[data-serv],[data-agenda]");
     if (!t) return;
+    if (folha.contains(t) && Date.now() - abriu < 500) return e.preventDefault(); // segundo toque de um toque duplo
     if (t.hasAttribute("data-agenda")) { if (folha.contains(t)) fecha(true); return; } // quem abre a janela é o agenda.js
     if (t.hasAttribute("data-fechar")) return fecha();
     if (t.hasAttribute("data-voltar")) return history.state && history.state.capa ? history.back() : fechaCapa();
@@ -624,6 +647,7 @@
   window.addEventListener("popstate", function (e) {
     var s = e.state || {};
     if (agendando()) { if ((s.agenda || 0) < trilha.length) voltaNaAgenda(s.agenda || 0); return; }
+    if (s.agenda || (s.folha && !s.capa && !folhaAberta())) return history.back(); // avançou para uma janela que já fechou
     if (s.capa) { if (s.capa !== quem) abreCapa(s.capa, null, true); return; }
     fechaCapa(e.hasUAVisualTransition); // no gesto de voltar o próprio celular já anima
     if (!s.folha) fecha(true);
@@ -632,6 +656,8 @@
 
   /* ------------------------------------------------------------ começo */
 
+  raiz.dataset.tela = atual;
+  marcaBarra();
   if (location.hash === "#medicos") aba = "medicos"; // o "Ver todos" do Meus agendamentos
   desenhaGente();
   mostra();
@@ -640,6 +666,7 @@
   var antes = history.state || {}; // recarregou, ou voltou de outra página
   if (antes.capa) abreCapa(antes.capa, null, true);
   if (antes.agenda) history.go(-antes.agenda);
+  else if (antes.folha && !antes.capa) history.back();
   if (location.hash === "#convenios" && !antes.folha) folhaConvenios();
   if (location.hash === "#cardfacil") $(".cartao-cf").scrollIntoView({ block: "center" });
   atualizaMedicos();

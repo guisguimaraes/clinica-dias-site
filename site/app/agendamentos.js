@@ -82,15 +82,24 @@
   function semLigar(t) {
     return String(t).replace(/(l)igue para (?=\(31\) 3849-6156)/gi, function (tudo, l) { return (l === "L" ? "Chame" : "chame") + " no WhatsApp "; });
   }
+  var uso = Date.now(), VENCEU = "Sua sessão terminou. Entre de novo para ver as suas consultas.";
+  // passou dos 30 minutos com a página guardada: a lista sai da tela na volta
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && S.sessao && Date.now() - uso > 18e5) sair(VENCEU); });
   function pedir(metodo, caminho, corpo) {
-    var h = { Accept: "application/json" };
+    var h = { Accept: "application/json" }, dono = S.sessao;
     if (corpo) h["Content-Type"] = "application/json";
-    if (S.sessao) h.Authorization = "Bearer " + S.sessao.token;
+    uso = Date.now();
+    if (dono) h.Authorization = "Bearer " + dono.token;
+    function confere() { if (dono && S.sessao !== dono) throw new Error("sessao"); } // quem pediu já saiu: a resposta não entra na tela de outra pessoa
     return fetch(API + caminho, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined }).catch(function () {
-      throw new Error("Sem conexão com a agenda. Confira a internet e tente de novo.");
+      confere();
+      var e = new Error("Sem conexão com a agenda. Confira a internet e tente de novo.");
+      e.semResposta = true;
+      throw e;
     }).then(function (r) {
       return r.json().catch(function () { return { erro: "A agenda está fora do ar agora. Tente mais tarde ou chame no WhatsApp." }; }).then(function (j) {
-        if (r.status === 401 && S.sessao) { sair("Sua sessão terminou. Entre de novo para ver as suas consultas."); throw new Error("sessao"); }
+        confere();
+        if (r.status === 401 && S.sessao) { sair(VENCEU); throw new Error("sessao"); }
         if (!r.ok || j.erro) throw new Error(j.erro ? semLigar(j.erro) : "Algo deu errado. Tente de novo.");
         return j;
       });
@@ -111,7 +120,7 @@
   }
   // troca suave entre a entrada e a lista, onde o celular sabe fazer
   function troca(muda) {
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(muda); else muda();
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(muda).ready.catch(function () { /* o navegador pulou a animação; a tela já trocou */ }); else muda();
   }
   function mostraErro(t, campo) {
     erro.hidden = !t;
@@ -119,16 +128,20 @@
     if (campo) campo.focus();
   }
 
+  // o cursor fica depois do mesmo número em que estava: dá para corrigir no meio
   function mascara(campo, tamanho, fn) {
     campo.addEventListener("input", function () {
+      var antes = campo.value.slice(0, campo.selectionStart).replace(/\D/g, "").length, i = 0;
       campo.value = fn(campo.value.replace(/\D/g, "").slice(0, tamanho));
+      while (i < campo.value.length && antes > 0) if (/\d/.test(campo.value[i++])) antes--;
+      if (document.activeElement === campo) campo.setSelectionRange(i, i);
       if (!erro.hidden) mostraErro("");
     });
   }
   function cpfBonito(d) { return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2"); }
   mascara(form.cpf, 11, cpfBonito);
   mascara(form.nascimento, 8, function (d) { return d.replace(/^(\d{2})(\d)/, "$1/$2").replace(/^(\d{2})\/(\d{2})(\d)/, "$1/$2/$3"); });
-  form.cpf.addEventListener("input", function () { if (form.cpf.value.length === 14 && !form.nascimento.value) form.nascimento.focus(); }); // CPF completo: já pula para a data
+  form.cpf.addEventListener("input", function () { if (form.cpf.value.length === 14 && form.cpf.selectionStart === 14 && !form.nascimento.value) form.nascimento.focus(); }); // CPF completo: já pula para a data
   try { form.cpf.value = cpfBonito((sessionStorage.getItem("cd-cpf") || "").replace(/\D/g, "").slice(0, 11)); } catch (e) { /* sem armazenamento */ }
 
   form.addEventListener("submit", function (e) {
@@ -136,6 +149,9 @@
     var cpf = form.cpf.value.replace(/\D/g, ""), nasc = form.nascimento.value;
     if (cpf.length !== 11) return mostraErro("Digite os 11 números do CPF.", form.cpf);
     if (!/^\d{2}\/\d{2}\/\d{4}$/.test(nasc)) return mostraErro("Digite a data de nascimento como dia/mês/ano, por exemplo 05/03/1958.", form.nascimento);
+    var campos = window.cdCampos; // do agenda.js
+    if (campos && !campos.cpf(cpf)) return mostraErro("Confira o CPF: algum número não bate.", form.cpf);
+    if (campos && !campos.nascimento(nasc)) return mostraErro("Confira a data de nascimento.", form.nascimento);
     mostraErro("");
     botao.disabled = true;
     botao.textContent = "Conferindo…";
@@ -162,6 +178,8 @@
   $("[data-sair]").addEventListener("click", function () {
     pedir("POST", "meus/sair", {}).catch(function () {});
     sair();
+    form.reset();
+    try { sessionStorage.removeItem("cd-cpf"); } catch (e) { /* sem armazenamento */ }
   });
 
   /* ------------------------------------------------------------ buscar */
@@ -192,6 +210,8 @@
     }).catch(function (x) {
       if (x.message === "sessao") return;
       if (!calado) return mostraLista(x.message);
+      var marcou = $("[data-atualiza]", caixa);
+      if (marcou) { marcou.textContent = "Ela aparece aqui assim que a agenda responder. Se demorar, recarregue a página."; return; }
       S.proximas.forEach(function (a) { a.espera = false; });
       pintaProximas();
     });
@@ -207,7 +227,7 @@
       pintaHistorico();
       tela("lista");
       window.scrollTo(0, 0);
-      ola.focus({ preventScroll: true });
+      if (!$(".ag.is-open")) ola.focus({ preventScroll: true });
     });
   }
 
@@ -220,11 +240,11 @@
   function cartao(a, i) {
     var u = unidade(a), zap = '<a href="' + ZAP + '"' + FORA + ">" + ico("zap") + (a.pode_cancelar ? "Remarcar" : "Alterar pelo WhatsApp") + "</a>";
     return '<article class="consulta' + (i ? "" : " consulta-primeira") + '" data-id="' + esc(a.id) + '"><div class="consulta-quem">' + cara(a, "rosto-foto") +
-      "<div><strong>" + esc(nomeDe(a)) + "</strong><small>" + esc(oQue(a)) + "</small>" + selo(a) + "</div></div>" +
+      "<div><strong>" + esc(nomeDe(a)) + "</strong><small>" + esc(oQue(a)) + (a.procedimento && a.especialidade && limpa(a.procedimento).indexOf(limpa(a.especialidade)) < 0 ? " · " + esc(a.especialidade) : "") + "</small>" + selo(a) + "</div></div>" +
       '<div class="consulta-quando"><span>' + SEMANA_LONGA[dia(a.data).getDay()] + "<br>" + diaMes(a.data) + '</span><b><span class="so-leitor">às </span>' + hora(a.hora) + "</b></div>" +
       (u.nome ? '<div class="consulta-onde">' + esc(u.nome) + (u.endereco ? "<small>" + esc(u.endereco) + "</small>" : "") + rota(u.nome) + "</div>" : "") +
       (a.espera ? '<p class="consulta-espera">Atualizando na agenda da clínica…</p></article>' : '<div class="consulta-pe">' + (a.pode_cancelar
-        ? (a.pode_remarcar ? '<button type="button" data-acao="remarcar">Remarcar</button>' : zap) + '<button type="button" data-acao="cancelar">Cancelar</button>'
+        ? (a.pode_remarcar ? '<button type="button" data-acao="remarcar">Remarcar<span class="so-leitor"> com ' + esc(nomeDe(a)) + "</span></button>" : zap) + '<button type="button" data-acao="cancelar">Cancelar<span class="so-leitor"> com ' + esc(nomeDe(a)) + "</span></button>"
         : zap) + "</div></article>");
   }
   function pintaProximas(falha) {
@@ -253,7 +273,7 @@
       if (!m) return "";
       usados.push(chave(m.nome));
       return '<li><button type="button" class="rosto" data-agenda data-agenda-medico="' + chave(m.nome) + '" data-especialidade="' + esc(n) + '">' + cara({ medico: m.nome }, "rosto-foto") +
-        "<strong>" + esc(m.nome.replace(/^((?:Dra?\. )?\S+) (?:.* )?(\S+)$/, "$1|$2")).replace("|", "<br>") + "</strong><small>" + esc(n.split(" e ")[0]) + "</small></button></li>";
+        "<strong>" + esc(m.nome.replace(/ (Filho|Neto|J[uú]nior|Sobrinho)$/i, "").replace(/^((?:Dra?\. )?\S+) (?:.* )?(\S+)$/, "$1|$2")).replace("|", "<br>") + "</strong><small>" + esc(n.split(" e ")[0]) + "</small></button></li>";
     }).join("") + "</ul>";
     if (naAgenda === null) { // quem saiu da clínica não aparece
       naAgenda = false;
@@ -295,8 +315,8 @@
     if (aberta()) return;
     origem = document.activeElement;
     history.pushState({ folha: true }, "");
-    miolo.scrollTop = 0;
     folha.hidden = false;
+    miolo.scrollTop = 0; // só vale com a folha já à mostra
     raiz.classList.add("trava");
     void corpo.offsetWidth; // desenha a folha embaixo antes de subir
     folha.classList.add("aberta");
@@ -357,8 +377,9 @@
     if (foco) { var b = $('[data-vale="' + foco + '"]', miolo); if (b) b.focus({ preventScroll: true }); }
   }
   function confirma(tipo, b) {
-    var a = R.a, novo = { data: R.dia, hora: R.hora }, texto = b.textContent, e = $(".ma-erro", miolo);
-    b.disabled = true;
+    var r = R, a = R.a, novo = { data: R.dia, hora: R.hora }, texto = b.textContent, e = $(".ma-erro", miolo), fica = $(".folha-pe [data-fechar]", miolo);
+    r.enviando = b.disabled = true;
+    if (fica) fica.disabled = true;
     b.textContent = tipo === "cancelar" ? "Cancelando…" : "Remarcando…";
     e.hidden = true;
     pedir("POST", "meus/" + tipo, tipo === "cancelar" ? { agendamento_id: a.id } : { agendamento_id: a.id, data: novo.data, horario: novo.hora }).then(function (j) {
@@ -366,21 +387,31 @@
       if (j.simulado) avisa("Modo de teste: nada foi alterado na agenda. No site no ar, a consulta seria " + (para ? "remarcada para " + para : "cancelada") + ".", true);
       else {
         avisa(para ? "Pronto, sua consulta foi remarcada para " + para + "." : "Consulta cancelada. O horário já foi liberado na agenda da clínica.");
-        // já mostra o resultado e confere com a agenda por trás
+        // já mostra o resultado e confere com a agenda por trás. A lista pode ter sido relida com a folha aberta
+        a = S.proximas.filter(function (x) { return x.id === a.id; })[0] || a;
         if (para) { a.data = novo.data; a.hora = novo.hora; a.espera = true; } else { a.ativa = a.pode_cancelar = a.pode_remarcar = false; a.status_id = 11; a.status = "Desmarcada"; }
         S.proximas.sort(function (x, y) { return (x.data + x.hora).localeCompare(y.data + y.hora); });
         pintaProximas();
         pintaHistorico();
         carregar(true);
       }
-      fecha();
+      if (R === r) fecha();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }).catch(function (x) {
-      if (x.message === "sessao" || !document.contains(b)) return;
+      if (x.message === "sessao") return;
+      var msg = comZap(x.semResposta ? "A conexão caiu. Confira na lista se a mudança já foi feita antes de tentar de novo." : x.message);
+      r.enviando = false;
+      if (!/ocupado/.test(x.message)) carregar(true); // pode ter sido gravada mesmo sem a resposta: a lista mostra
+      if (R !== r) { // a pessoa já tinha fechado a folha
+        aviso.innerHTML = '<p class="ma-erro">' + msg + "</p>";
+        if (!aberta()) window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       b.disabled = false;
       b.textContent = texto;
+      if (fica) fica.disabled = false;
       e.hidden = false;
-      e.innerHTML = comZap(x.message);
+      e.innerHTML = msg;
       e.scrollIntoView({ block: "nearest" });
     });
   }
@@ -401,7 +432,8 @@
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-acao],[data-fechar],[data-dia],[data-hora],[data-confirma],[data-todas],[data-de-novo]");
-    if (!t) return;
+    if (!t || t.closest(".ag")) return; // a janela de agendar cuida dos botões dela
+    if (R && R.enviando && !t.hasAttribute("data-fechar")) return;
     if (t.hasAttribute("data-fechar")) return fecha();
     if (t.hasAttribute("data-todas")) { S.tudo = true; return pintaHistorico(); }
     if (t.hasAttribute("data-de-novo")) return carregar();
@@ -412,7 +444,15 @@
     if (a) (t.dataset.acao === "cancelar" ? folhaCancelar : folhaRemarcar)(a);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecha(); });
-  window.addEventListener("cd-marcou", function () { if (S.sessao && S.proximas) carregar(true); }); // marcou uma nova pela janela de agendar
+  window.addEventListener("cd-marcou", function () { // marcou uma nova pela janela de agendar
+    if (!S.sessao || !S.proximas) return;
+    var vazia = $(".ma-vazia", caixa);
+    if (vazia) vazia.innerHTML = "<strong>Consulta marcada</strong><p data-atualiza>Atualizando na agenda da clínica…</p>";
+    carregar(true);
+  });
+  history.scrollRestoration = "manual"; // o Android devolvia a rolagem antiga e escondia o aviso do topo
+  // saiu numa página e voltou para outra que o navegador tinha guardado: ela não mostra mais a lista
+  window.addEventListener("pageshow", function (e) { if (e.persisted && S.sessao && (ler() || {}).token !== S.sessao.token) location.reload(); });
 
   if (S.sessao) carregar(); else tela("entrar");
 })();

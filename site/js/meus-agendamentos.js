@@ -91,12 +91,28 @@
       return (l === "L" ? "Chame" : "chame") + " no WhatsApp ";
     });
   }
+  // o WhatsApp escrito dentro de um aviso vira link
+  function comZap(texto) {
+    return esc(texto).replace(ZAP, ZAP_LINK);
+  }
+  var uso = Date.now(), VENCEU = "Sua sessão terminou. Entre de novo para ver as suas consultas.";
+  // passou dos 30 minutos com a página guardada: a lista sai da tela na volta
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && S.sessao && Date.now() - uso > 18e5) sairLocal(VENCEU);
+  });
   function pedir(metodo, caminho, corpo) {
-    var h = { Accept: "application/json" };
+    var h = { Accept: "application/json" }, dono = S.sessao;
     if (corpo) h["Content-Type"] = "application/json";
-    if (S.sessao) h.Authorization = "Bearer " + S.sessao.token;
+    uso = Date.now();
+    if (dono) h.Authorization = "Bearer " + dono.token;
+    function confere() { // quem pediu já saiu: a resposta não entra na tela de outra pessoa
+      if (dono && S.sessao !== dono) throw new Error("sessao");
+    }
     return fetch(API + caminho, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined }).catch(function () {
-      throw new Error("Sem conexão com a agenda. Confira a internet e tente de novo.");
+      confere();
+      var e = new Error("Sem conexão com a agenda. Confira a internet e tente de novo.");
+      e.semResposta = true;
+      throw e;
     }).then(
       function (r) {
         return r
@@ -105,8 +121,9 @@
             return { erro: "A agenda está fora do ar agora. Tente mais tarde ou chame no " + ZAP + "." };
           })
           .then(function (j) {
+            confere();
             if (r.status === 401 && S.sessao) {
-              sairLocal("Sua sessão terminou. Entre de novo para ver as suas consultas.");
+              sairLocal(VENCEU);
               throw new Error("sessao");
             }
             if (!r.ok || j.erro) throw new Error(j.erro ? semLigar(j.erro) : "Algo deu errado. Tente de novo.");
@@ -116,9 +133,13 @@
     );
   }
 
+  // o cursor fica depois do mesmo número em que estava: dá para corrigir no meio
   function mascara(input, fn) {
     input.addEventListener("input", function () {
+      var antes = input.value.slice(0, input.selectionStart).replace(/\D/g, "").length, i = 0;
       input.value = fn(input.value.replace(/\D/g, ""));
+      while (i < input.value.length && antes > 0) if (/\d/.test(input.value[i++])) antes--;
+      if (document.activeElement === input) input.setSelectionRange(i, i);
     });
   }
   function fmtCpf(d) {
@@ -174,6 +195,14 @@
         err.textContent = cpf.length !== 11 ? "Digite os 11 números do CPF." : "Digite a data de nascimento como dia/mês/ano, por exemplo 05/03/1958.";
         return;
       }
+      // número que não existe nem vai para o servidor: lá, 5 erros bloqueiam por 1 hora
+      var campos = window.cdCampos; // do agenda.js
+      if (campos && (!campos.cpf(cpf) || !campos.nascimento(nasc))) {
+        err.hidden = false;
+        err.textContent = campos.cpf(cpf) ? "Confira a data de nascimento." : "Confira o CPF: algum número não bate.";
+        (campos.cpf(cpf) ? form.nascimento : form.cpf).focus();
+        return;
+      }
       err.hidden = true;
       btn.disabled = true;
       btn.firstChild.textContent = "Conferindo… ";
@@ -187,7 +216,7 @@
           btn.disabled = false;
           btn.firstChild.textContent = "Ver minhas consultas ";
           err.hidden = false;
-          err.textContent = e2.message;
+          err.innerHTML = comZap(e2.message);
         });
     });
   }
@@ -251,13 +280,13 @@
       "</div>" +
       "</div>";
 
-    if (S.aviso) html += '<p class="meus__aviso meus__aviso--' + S.aviso.tipo + '" role="status">' + S.aviso.texto + "</p>";
+    if (S.aviso) html += '<p class="' + (S.aviso.tipo === "erro" ? "agenda__error" : "meus__aviso meus__aviso--" + S.aviso.tipo) + '" role="status">' + S.aviso.texto + "</p>";
 
     html += '<h3 class="meus__title">Próximas</h3>';
     if (S.proximas === null) {
       html += carregando();
     } else if (S.erroLista) {
-      html += '<p class="agenda__error">' + esc(S.erroLista) + "</p>";
+      html += '<p class="agenda__error">' + comZap(S.erroLista) + "</p>";
     } else {
       var ativas = S.proximas.filter(function (a) {
         return a.ativa;
@@ -501,6 +530,7 @@
     if (!a) return;
     var p = root.querySelector('.mcard[data-id="' + a.id + '"] .mcard__panel');
     var err = p.querySelector(".agenda__error");
+    A.enviando = true; // um pedido por vez: até a resposta, os outros botões esperam
     botao.disabled = true;
     botao.textContent = tipo === "cancelar" ? "Cancelando…" : "Remarcando…";
     var corpo = { agendamento_id: a.id };
@@ -522,10 +552,15 @@
       })
       .catch(function (e) {
         if (e.message === "sessao") return;
+        A.enviando = false;
+        if (e.semResposta) { // pode ter sido gravada mesmo sem a resposta: relê a lista
+          S.aviso = { tipo: "erro", texto: "A conexão caiu. Confira na lista se a mudança já foi feita antes de tentar de novo." };
+          return carregar();
+        }
         botao.disabled = false;
         botao.textContent = tipo === "cancelar" ? "Sim, cancelar" : "Tentar de novo";
         err.hidden = false;
-        err.textContent = e.message;
+        err.innerHTML = comZap(e.message);
       });
   }
 
@@ -535,8 +570,14 @@
     if (t.classList.contains("meus__sair")) {
       pedir("POST", "meus/sair", {}).catch(function () {});
       S.aviso = null;
+      try {
+        sessionStorage.removeItem("cd-cpf");
+      } catch (e2) {
+        /* sem armazenamento */
+      }
       return sairLocal();
     }
+    if (S.aberto && S.aberto.enviando) return;
     if (t.dataset.acao) return abrirPainel(+t.dataset.id, t.dataset.acao);
     if (t.hasAttribute("data-fechar")) {
       var id = S.aberto && S.aberto.id;
@@ -561,6 +602,11 @@
       return;
     }
     if (t.dataset.confirma) return confirmar(t.dataset.confirma, t);
+  });
+
+  // saiu numa página e voltou para outra que o navegador tinha guardado: ela não mostra mais a lista
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && S.sessao && (ler() || {}).token !== S.sessao.token) location.reload();
   });
 
   if (S.sessao) carregar();

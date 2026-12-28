@@ -111,7 +111,7 @@ button.ag-dia small, .ag-dia small { font-size: .62rem; letter-spacing: 0; text-
 
 /* aviso de cookies: sai de trás da barra, encostado nela. Na tela de exames ele espera: ali o botão do resultado não pode ficar tapado */
 .app .aviso-cookies{ z-index: 19; left: 0; right: 0; bottom: 0; display: grid; gap: 12px; max-width: 520px; margin: 0 auto; padding: 20px 20px calc(var(--barra) + 52px + var(--base)); border: 0; border-radius: var(--canto) var(--canto) 0 0; box-shadow: 0 -6px 24px rgba(43, 65, 97, .14); }
-.app .aviso-cookies[hidden], .app[data-tela=exames] .aviso-cookies { display: none; }
+.app .aviso-cookies[hidden], .app[data-tela=exames] .aviso-cookies, .app[data-tela=erro] .aviso-cookies { display: none; }
 .app .aviso-cookies p{ font-size: .96rem; font-weight: 400; line-height: 1.4; color: #46536A; }
 .app .aviso-cookies__acoes{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .app .aviso-cookies .botao{ min-height: 48px; border-radius: 99px; font-size: 1rem; }

@@ -3,6 +3,7 @@
    endereço de sempre para quem abre no celular. Ao mudar, aumente o ?v nas cinco páginas de site/app/. */
 .dentro .tela { display: block; }
 .dentro.azul { background: var(--capa); --vao: var(--capa); }
+.dentro[data-tela=foto].fundo:has(.aviso-cookies:not([hidden])) { --vao: #fff; } /* o anel do Agendar fica da cor do aviso */
 .dentro[data-tela=foto]:not(.fundo) .aviso-cookies { display: none; } /* em A clínica, o aviso espera a pessoa descer */
 .dentro ::selection { background: #FFD9B0; color: var(--noite); }
 .dentro h1:focus { outline: 0; } /* o foco vai para o título só para o leitor de tela */
@@ -45,8 +46,8 @@
 .foto-alta .cabeca { position: absolute; top: calc(8px + var(--alto)); left: var(--lado); right: var(--lado); }
 .folha-clara { position: relative; margin: -34px calc(var(--lado) * -1) 0; padding: 24px var(--lado) 0; border-radius: 32px 32px 0 0; background: var(--fundo); }
 .folha-clara .titulo { margin-top: 0; }
-.azulejos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
-.azulejo { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 128px; padding: 16px; border-radius: var(--canto); background: var(--branco); box-shadow: var(--sombra); font-size: 1.14rem; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; transition: transform .16s ease-out; }
+.azulejos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.azulejo { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 128px; padding: 16px; border-radius: var(--canto); background: var(--branco); box-shadow: var(--sombra); font-size: min(1.14rem, 4.87vw); font-weight: 600; line-height: 1.15; letter-spacing: -.01em; transition: transform .16s ease-out; }
 .azulejo .i { width: 30px; height: 30px; color: var(--petroleo-fundo); }
 .azulejo small { display: block; margin-top: 4px; font-size: 1rem; font-weight: 400; line-height: 1.25; letter-spacing: 0; color: var(--apagado); }
 .azulejo-laranja { background: var(--laranja); box-shadow: none; } .azulejo-laranja .i, .azulejo-laranja small { color: var(--noite); }
@@ -145,7 +146,7 @@ html:has(#ma-entrar input:focus) .barra { visibility: hidden; transform: transla
 .consulta + .consulta { margin-top: 12px; }
 .consulta-quem { display: flex; align-items: center; gap: 13px; }
 .consulta-quem .rosto-foto { flex: none; width: 62px; height: 62px; font-size: 1.3rem; }
-.consulta-quem div { flex: 1; min-width: 0; }
+.consulta-quem div { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .consulta-quem strong { display: block; font-size: 1.16rem; font-weight: 600; line-height: 1.18; letter-spacing: -.01em; }
 .consulta-quem small { display: block; margin-top: 2px; font-size: .99rem; line-height: 1.25; color: var(--apagado); }
 .consulta-quando { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; padding: 14px 18px; border-radius: 22px; background: var(--fundo); }
@@ -184,7 +185,7 @@ html:has(#ma-entrar input:focus) .barra { visibility: hidden; transform: transla
 .dias { display: flex; gap: 8px; margin: 16px calc(var(--lado) * -1) 0; padding: 2px var(--lado) 10px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--lado); }
 .dias::-webkit-scrollbar { display: none; }
 .folha .dias + h3 { margin-top: 12px; }
-.dia { flex: none; display: grid; place-content: center; justify-items: center; width: min(calc((100vw - 52px) / 4.5), 104px); height: 88px; border-radius: 22px; background: var(--branco); box-shadow: var(--sombra); line-height: 1.12; transition: background .2s, color .2s, transform .14s ease-out; }
+.dia { flex: none; display: grid; place-content: center; justify-items: center; width: min(calc((100vw - 52px) / 4.5), 104px); min-height: 88px; padding-block: 8px; border-radius: 22px; background: var(--branco); box-shadow: var(--sombra); line-height: 1.12; transition: background .2s, color .2s, transform .14s ease-out; }
 .dia small { font-size: 1rem; color: var(--apagado); transition: color .2s; } .dia strong { font-size: 1.56rem; font-weight: 600; letter-spacing: -.02em; }
 .horas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hora { height: 50px; border-radius: 99px; background: var(--branco); box-shadow: var(--sombra); font-size: 1.09rem; font-weight: 500; transition: background .2s, color .2s, transform .14s ease-out; }
@@ -198,10 +199,17 @@ html:has(#ma-entrar input:focus) .barra { visibility: hidden; transform: transla
 
 @media (max-height: 625px) { #ma-entrar:has(.ma-erro:not([hidden])) .capa-foto { visibility: hidden; } #ma-entrar h1 { font-size: 1.8rem; } .ma-form { margin-top: 12px; } .campo { padding-top: 7px; padding-bottom: 3px; } .ma-form .abrir { min-height: 54px; margin-top: 11px; } .ma-form .nota { margin-top: 9px; line-height: 1.28; } #ma-entrar .capa-foto { height: min(100% - 300px, (100vw - 112px) * 1.434); } #ma-entrar .capa-texto { --sobe: 84px; } .ma-passos { gap: 10px; margin-top: 14px; } }
 @media (max-width: 335px) { .dentro .meta { font-size: 1rem; } .dentro .meta span { padding: 0 9px; } .ma-gente .gente { gap: 16px; } .azulejo { padding: 14px 12px; } .azulejo small { font-size: .94rem; white-space: nowrap; } }
-@media (max-width: 374px) { .azulejo { padding: 14px; font-size: 1.06rem; } .fundador .rosto-foto { width: 88px; height: 88px; } .consulta-quando { padding: 13px 15px; } .consulta-quando span { font-size: 1.04rem; } .consulta-quando b { font-size: 1.86rem; } .como-ir .filme-largo { width: 252px; } }
+@media (max-width: 374px) { .azulejo { padding: 14px; font-size: min(1.06rem, 5.3vw); } .fundador .rosto-foto { width: 88px; height: 88px; } .consulta-quando { padding: 13px 15px; } .consulta-quando span { font-size: 1.04rem; } .consulta-quando b { font-size: 1.86rem; } .como-ir .filme-largo { width: 252px; } }
 @media (prefers-reduced-motion: no-preference) {
   .azul:not(.sem-entrada) .capa-foto img, .dentro[data-tela^=p] .capa-foto img { animation: chega 1.5s cubic-bezier(.22, .8, .3, 1); }
   .sanfona details::details-content { height: 0; overflow: clip; transition: height .35s var(--mola), content-visibility .35s allow-discrete; }
   .sanfona details[open]::details-content { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .osso, .ma-passos .agora::before, .ma-procura::before { animation-duration: 2.4s; } }
+
+/* celular deitado (a largura mínima deixa de fora o teclado aberto com o celular em pé) */
+@media (max-height: 480px) and (min-width: 560px) {
+  .com-barra .capa-topo { min-height: 100svh; padding-bottom: calc(var(--barra) + 40px + var(--base)); }
+  .clinica .capa-foto img { object-position: 50% 27%; }
+  .ma-form { max-width: 360px; margin-inline: auto; } /* ao lado do Voltar, sem encostar nele */
+}
