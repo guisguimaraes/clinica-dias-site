@@ -150,8 +150,11 @@
 
   /* ------------------------------------------------------------ cartões e listas */
 
+  var FOTOS_V = "?v=2"; // trocou alguma foto de médico, aumente: o celular guarda as fotos por 30 dias
+  function fotoPequena(d) { return "/app/medicos/p/" + d.id + ".jpg" + FOTOS_V; }
+  function fotoGrande(d) { return "/app/medicos/g/" + d.id + ".jpg" + FOTOS_V; }
   function cara(d, classe) {
-    if (d.foto) return '<img class="' + classe + '" src="/app/medicos/p/' + d.id + '.jpg" alt="" loading="lazy">';
+    if (d.foto) return '<img class="' + classe + '" src="' + fotoPequena(d) + '" alt="" loading="lazy">';
     return '<span class="sem-foto ' + classe + '" aria-hidden="true">' + iniciais(d.nome) + "</span>";
   }
   // médico é sempre redondinho: foto, nome e uma linha embaixo. "area" é a especialidade em que ele apareceu
@@ -322,7 +325,6 @@
      e o nome do médico não aparece na URL. */
 
   var capa = $("#capa"), rola = $("[data-capa]"), quem = "", origemCapa = null, imgOrigem = null;
-  function fotoGrande(d) { return "/app/medicos/g/" + d.id + ".jpg"; }
   function play(h, i, t, extra) { return '<a class="play"' + link(h) + (extra || "") + '><span class="play-bola">' + ico(i) + "</span>" + t + "</a>"; }
   var DESCE = '<button type="button" class="desce" data-desce>Ver mais' + ico("baixo") + "</button>";
 
@@ -330,8 +332,9 @@
     var areas = area ? [area] : d.esp;
     var colegas = medicosDe(areas[0]).filter(function (x) { return x.id !== d.id; });
     // a foto pequena, que já está no celular, segura o lugar embaixo da grande enquanto ela baixa
+    var embaixo = D.abertas.indexOf(d.id) >= 0 ? fotoGrande(d).replace(".jpg", "-p.jpg") : fotoPequena(d);
     var foto = d.foto
-      ? '<div class="capa-foto"><img src="/app/medicos/p/' + d.id + '.jpg" alt=""><img src="' + fotoGrande(d) + '" alt=""></div>'
+      ? '<div class="capa-foto"><img src="' + embaixo + '" alt=""><img src="' + fotoGrande(d) + '" alt=""></div>'
       : '<div class="sem-foto capa-iniciais" aria-hidden="true"><img src="/img/simbolo.svg" alt=""></div>';
     var agendar = ' data-agenda data-agenda-medico="' + d.id + '"' + (area ? ' data-especialidade="' + esc(NA_AGENDA[area] || area) + '"' : "");
     return '<div class="capa-topo">' + foto + '<div class="capa-texto"><h1 id="capa-t">' + esc(d.nome) + '</h1><p class="meta">' +

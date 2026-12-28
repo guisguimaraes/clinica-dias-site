@@ -1,8 +1,11 @@
 /* Clínica Dias no celular: textos das especialidades e médicos.
    - especialidades: os textos são os mesmos do js/site.js (o painel do site no computador). Mudou lá, mude aqui.
    - apelidos: como a agenda (Feegow) chama cada especialidade e o nome dela no site.
-   - fotos: quem tem foto em app/medicos/p (cartões) e em app/medicos/g (tela cheia). O arquivo leva o nome sem acento e
-     sem Dr./Dra.; para pôr mais uma, salve nas duas pastas e em img/medicos, e acrescente o nome aqui e no agenda.js.
+   - fotos: quem tem foto em app/medicos/p (redondinha, 400x500) e em app/medicos/g (tela cheia, 1440x1800). O arquivo
+     leva o nome sem acento e sem Dr./Dra.; para pôr mais uma, salve nas duas pastas e em img/medicos, e acrescente o nome
+     aqui e no agenda.js. Trocou o arquivo de alguém, suba o FOTOS_V no app.js: o celular guarda as fotos por 30 dias.
+   - abertas: quem tem a foto da tela cheia mais aberta que a redondinha. Precisa também de um app/medicos/g/<nome>-p.jpg
+     pequeno (200x250), que segura o lugar enquanto a grande baixa.
    - medicos: lista de reserva, de 28/12/2026. Ao abrir, o app busca na agenda quem está atendendo e troca por ela; daqui
      continuam valendo a grafia do nome (a agenda vem sem alguns acentos) e a ordem. */
 window.DADOS = {
@@ -39,6 +42,13 @@ window.DADOS = {
   "tiara-de-lima-ribeiro",
   "vanessa-oliveira-silveira-azevedo",
   "vivian-scarlleth-lopes-oliveira"
+ ],
+ "abertas": [
+  "emanuel-henrique-da-silva-franco",
+  "felipe-ribeiro-maciel",
+  "humberto-de-freitas-boy",
+  "marina-vieira-arthuso-vita",
+  "sabryna-damasceno-silveira-pires"
  ],
  "especialidades": [
   { "nome": "Anestesiologia", "texto": "Cuida da anestesia antes, durante e depois de cirurgias e exames, para que o paciente não sinta dor e fique seguro. O anestesista avalia a saúde de cada pessoa e escolhe o tipo de anestesia mais indicado." },
