@@ -3,7 +3,8 @@
    Ao lado, a "ficha" da consulta vai sendo preenchida; tocar numa linha volta àquele passo.
    Fala com a ponte do Feegow em agenda.clinicadias.com (endereço em <html data-agenda-api="...">);
    a chave do Feegow fica só na ponte. Pagamento: sempre na clínica, no dia da consulta (não há cobrança pelo site).
-   Qualquer elemento com data-agenda abre a janela; data-especialidade="Cardiologia" já abre na especialidade.
+   Qualquer elemento com data-agenda abre a janela; data-especialidade="Cardiologia" já abre na especialidade e
+   data-agenda-medico="nome-do-medico" (como no arquivo da foto) já entra com o médico escolhido.
    No computador (127.0.0.1) usa a ponte local em http://127.0.0.1:3100. Sem ponte: ?demo=1. */
 (function () {
   "use strict";
@@ -357,9 +358,19 @@
     return null;
   }
   function aplicarPedido(p) {
-    if (!p || !p.especialidade) return;
+    if (!p || (!p.especialidade && !p.medico)) return;
+    var ehEle = function (m) { return slug(m.nome) === p.medico; };
     var e = espPorNome(p.especialidade);
-    if (e) escolherEsp(e);
+    if (!e && p.medico) {
+      // só o médico: se ele atende em mais de uma especialidade, a pessoa escolhe qual
+      var onde = DATA.especialidades.filter(function (x) { return x.medicos.some(ehEle); });
+      if (onde.length > 1) S.busca = onde[0].medicos.filter(ehEle)[0].nome;
+      e = onde.length === 1 ? onde[0] : null;
+    }
+    if (!e) return;
+    escolherEsp(e);
+    var m = p.medico && e.medicos.filter(ehEle)[0];
+    if (m) escolherMedico(m);
   }
   function limparDepois(passo) {
     if (passo <= MED) S.medico = null;
@@ -408,7 +419,10 @@
     if (window.cdClarity) window.cdClarity.parar(); // a gravação do Clarity nunca vê o agendamento
     lastTrigger = trigger;
     reset();
-    pedidoInicial = { especialidade: trigger && trigger.getAttribute("data-especialidade") };
+    pedidoInicial = {
+      especialidade: trigger && trigger.getAttribute("data-especialidade"),
+      medico: trigger && trigger.getAttribute("data-agenda-medico"),
+    };
     modal.hidden = false;
     root.style.overflow = "hidden";
     requestAnimationFrame(function () {
@@ -482,6 +496,7 @@
   }
 
   function render() {
+    modal.setAttribute("data-passo", S.feito ? PASSOS.length : DATA ? S.step : -1); // o app/app.js lê para o voltar do celular
     modal.classList.toggle("is-feito", !!S.feito);
     modal.classList.toggle("is-rev", S.step === REV);
     atualizarAvisoTeste();

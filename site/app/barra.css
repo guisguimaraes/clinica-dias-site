@@ -1,0 +1,120 @@
+/* Clínica Dias no celular com cara de app: medidas, barra de baixo, janela de agendar, aviso de cookies e o topo das
+   páginas de dentro. Só é baixado no celular (veja o .htaccess e o <head> das páginas): nada daqui vale no computador.
+   As telas (início, buscar, exames, mais) ficam no app.css. Ao mudar, aumente o ?v no app/index.html e nas páginas. */
+:root {
+  --fundo: #F3F5F7;
+  --agua: #DCE8EC;          /* petróleo da marca bem claro */
+  --petroleo-fundo: #3D7484;
+  --capa: #22375A;          /* azul da cruz, um passo mais fundo: telas cheias */
+  --lado: 20px;
+  --canto: 26px;
+  --bola: 46px;
+  --barra: 64px;
+  --mola: cubic-bezier(.32, .72, 0, 1);
+  --sombra: 0 2px 8px rgba(43, 65, 97, .08);
+  --vao: #F3F5F7; /* anel em volta do botão Agendar: tapa o que passa por trás */
+  --alto: env(safe-area-inset-top, 0px);      /* hora e bateria */
+  --base: env(safe-area-inset-bottom, 0px);   /* a barrinha do iPhone */
+}
+.i { display: block; flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* bolas: o botão redondo que se repete */
+.bola { flex: none; display: grid; place-items: center; width: var(--bola); height: var(--bola); border-radius: 50%; color: var(--noite); transition: transform .14s ease-out; }
+.bola-cartao { background: var(--branco); box-shadow: var(--sombra); }
+.bola-linha { box-shadow: inset 0 0 0 1.7px var(--noite); }
+.bola:active { transform: scale(.94); }
+
+/* barra de baixo: branca, encostada na borda, com o vão do botão do meio */
+.barra { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 88px 1fr 1fr; max-width: 520px; height: calc(var(--barra) + var(--base)); margin: 0 auto; padding: 0 8px var(--base); font-family: var(--fonte); }
+.barra-forma { position: absolute; inset: 0; z-index: -1; display: flex; pointer-events: none; filter: drop-shadow(0 -6px 14px rgba(43, 65, 97, .10)); }
+.barra-forma::before, .barra-forma::after { content: ''; flex: 1; background: var(--branco); }
+.barra-forma svg { display: block; flex: none; width: 140px; height: 100%; margin: 0 -1px; overflow: hidden; fill: var(--branco); }
+.barra > a, .barra > button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; padding: 0 0 9px; color: #5A6577; text-decoration: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: color .2s, transform .14s ease-out; }
+.barra .i { width: 26px; height: 26px; transition: fill .2s; }
+.b-t { font-size: .82rem; font-weight: 500; line-height: 1; }
+.barra > [aria-current=page] { color: var(--noite); }
+.barra > [aria-current=page] .i { fill: #A9CBD5; }
+.barra > [aria-current=page] .b-t { font-weight: 600; }
+.b-bola { position: absolute; top: -30px; left: 50%; display: grid; place-items: center; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; background: var(--petroleo-fundo); color: #fff; box-shadow: 0 0 0 9px var(--vao); }
+html[data-tela=exames] { --vao: var(--capa); }
+.barra .b-bola .i { width: 28px; height: 28px; }
+.barra > a:active, .barra > button:active { transform: scale(.94); }
+@media (max-width: 335px) { :root { --lado: 16px; } .barra { padding-inline: 2px; grid-template-columns: 1fr 1fr 80px 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .barra *, .bola { transition: none; } }
+
+/* a janela de agendar que o site já tem, com a cara do app. Só visual: os passos e as regras são os mesmos */
+.ag { --ag-pad: 16px; }
+.ag-janela { padding-top: var(--alto); background: var(--fundo); }
+.ag-barra { height: 4px; margin: 10px var(--ag-pad) 0; border-radius: 9px; overflow: hidden; background: rgba(43, 65, 97, .12); }
+.ag-barra span { background: var(--laranja); border-radius: 9px; }
+.ag-cabeca { align-items: flex-start; padding-top: 16px; padding-bottom: 14px; }
+.ag-passo, .ag-opcoes__grupo, .ag-horas__grupo > p, .ag-comp dt, .ag-comp__quando, .ag-comp__mes, .ag-comp__sem, .ag-pagar__rot, .ag-levar > p { font-size: .92rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.ag-passo, .ag-horas__grupo > p { color: var(--apagado); }
+.ag-cabeca h2 { margin-top: 2px; font-size: 1.62rem; font-weight: 500; line-height: 1.15; }
+.ag-fechar { border: 0; border-radius: 50%; background: var(--branco); }
+.ag-aviso-teste, .ag-feito__teste { margin-bottom: 10px; padding: 11px 16px; border-radius: 18px; font-size: .92rem; font-weight: 400; color: var(--noite); }
+.ag-busca { height: 56px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--branco); }
+.ag-busca:focus-within { box-shadow: 0 0 0 2px var(--noite); }
+.ag-busca input { font-size: 1rem; }
+.ag-esps, .ag-meds, .ag-unis { gap: 8px; margin-top: 12px; }
+.ag-esps li { border: 0; }
+.ag-esp, .ag-med, .ag-uni { min-height: 64px; padding: 9px 14px 9px 20px; border: 0; border-radius: 32px; background: var(--branco); box-shadow: none; }
+.ag-esp__nome { font-weight: 400; font-size: 1.06rem; }
+.ag-esp__nome small, .ag-med small, .ag-uni small { font-size: .92rem; }
+.ag-med, .ag-uni { padding-left: 9px; }
+.ag-med strong, .ag-uni strong { font-size: 1.06rem; font-weight: 400; }
+.ag-med em { font-size: .92rem; }
+.ag-med.is-sel, .ag-uni.is-sel, .ag-esp.is-sel { box-shadow: inset 0 0 0 2px var(--laranja); }
+.ag-esp.is-sel .ag-esp__nome { color: inherit; }
+.ag-foto, .ag-uni__pino { border-radius: 50%; }
+.ag-foto--sigla, .ag-uni__pino { background: var(--agua); box-shadow: none; }
+.ag-seta { width: 24px; height: 24px; border: 0; }
+.ag-cal, .ag-opcao, .ag-comp, .ag-vazio, .ag-cad, .ag-erro, .ag-paga, .ag-pagar, .ag-marcando { border: 0; border-radius: var(--canto); }
+.ag-cal, .ag-opcao, .ag-comp, .ag-vazio, .ag-cad { background: var(--branco); }
+.ag-cal { padding: 16px 14px; }
+.ag-dia { border-radius: 50%; }
+button.ag-dia { background: var(--agua); }
+button.ag-dia small, .ag-dia small { font-size: .62rem; letter-spacing: 0; text-transform: none; }
+.ag-hora { min-height: 48px; border: 0; border-radius: 99px; background: var(--branco); font-weight: 400; }
+.ag-hora.is-sel { background: var(--noite); }
+.ag-opcao { padding: 14px 18px; }
+.ag-opcao + .ag-opcao { margin-top: 8px; }
+.ag-opcao.is-sel { background: var(--branco); box-shadow: inset 0 0 0 2px var(--laranja); }
+.ag-paga, .ag-pagar { padding: 16px 18px; }
+.ag-cad { padding: 14px 18px; }
+.ag-cad--ok { box-shadow: none; background: var(--agua); }
+.ag-campo > span, .ag-campo legend { font-size: .95rem; font-weight: 400; }
+.ag-campo input:not([type=radio]), .ag-campo select { min-height: 54px; padding-left: 18px; border-color: transparent; border-radius: 18px; }
+.ag-campo--radio label { min-height: 54px; border: 0; border-radius: 99px; background: var(--branco); }
+.ag-campo small, .ag-erro-campo { font-size: .9rem; }
+.ag-comp { overflow: hidden; }
+.ag-comp dl > div { border: 0; padding: 7px 0; }
+.ag-comp dt { padding: 0; }
+.ag-levar li::before { border-radius: 50%; }
+.ag-pe { border: 0; padding-top: 10px; }
+.ag-pe .botao { min-height: 56px; border-radius: 99px; font-size: 1.06rem; }
+.ag-seguir { max-width: none; }
+.ag-seguir:disabled { opacity: 1; background: #F9CFA3; color: var(--noite); }
+.ag-resumo { font-size: .94rem; line-height: 1.35; text-wrap: balance; }
+.ag-voltar { min-height: 56px; padding: 0 24px; border-radius: 99px; background: var(--branco); text-decoration: none; }
+.ag .botao { border-radius: 99px; text-align: center; }
+.ag-gira { flex: none; }
+
+/* páginas de dentro (A clínica, Atendimento, Meus agendamentos, Privacidade e 404): saem o topo e o menu, entram Voltar
+   e a barra. No HTML os dois têm hidden, então só aparecem com este arquivo */
+.pagina-app, .pagina-app body { background: var(--fundo); }
+.pagina-app { -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(80px + var(--alto)); }
+.pagina-app body { padding: 0 env(safe-area-inset-right, 0px) calc(var(--barra) + 34px + var(--base)) env(safe-area-inset-left, 0px); }
+.pagina-app .topo { display: none !important; }
+.pagina-app .barra { display: grid; }
+.pagina-app .cabeca-dentro { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; min-height: 66px; padding: var(--alto) var(--lado) 0; background: var(--fundo); }
+.cabeca-dentro .bola { position: absolute; left: var(--lado); }
+.cabeca-dentro .i { transform: scaleX(-1); }
+.cabeca-dentro img { width: 118px; height: auto; clip-path: inset(0 0 12% 0); }
+
+/* aviso de cookies: em cima da barra. Na tela de exames ele espera: ali o botão do resultado não pode ficar tapado */
+.app .aviso-cookies, .pagina-app .aviso-cookies { left: 12px; right: 12px; bottom: calc(var(--barra) + 46px + var(--base)); display: grid; gap: 12px; max-width: 480px; margin: 0 auto; padding: 16px 16px 14px 18px; border: 0; border-radius: var(--canto); box-shadow: 0 12px 34px -6px rgba(43, 65, 97, .3); }
+.app .aviso-cookies[hidden], .pagina-app .aviso-cookies[hidden], .app[data-tela=exames] .aviso-cookies { display: none; }
+.app .aviso-cookies p, .pagina-app .aviso-cookies p { font-size: .96rem; font-weight: 400; line-height: 1.4; color: #46536A; }
+.app .aviso-cookies__acoes, .pagina-app .aviso-cookies__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.app .aviso-cookies .botao, .pagina-app .aviso-cookies .botao { min-height: 48px; border-radius: 99px; font-size: 1rem; }
