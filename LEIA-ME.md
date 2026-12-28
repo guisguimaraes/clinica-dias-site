@@ -7,6 +7,7 @@
   - `css/site.css`: o estilo de todas as páginas.
   - `js/`: `site.js` (menu, especialidades, avaliações, fotos e mapa), `anima.js` (animações), `a-clinica.js` e `vendor/` (GSAP).
   - `img/` e `fonts/`: imagens e a fonte Jost.
+  - `app/`: a versão de celular, com cara de app. `index.html` é a página inicial e a de exames de quem abre no celular (quem escolhe é o `.htaccess`), `barra.css` também vale nas páginas de dentro e `dados.js` tem os textos. Computador e tablet não usam nada daqui.
   - `passeio/`: o passeio 3D (`modelos/` é gerado pelo Blender, não mexer à mão).
   - `_previa/`: páginas de teste (ideias e links da bio). **Não sobe para a VPS.**
 - `blender/`: gera o modelo 3D e as maquetes a partir de `site/passeio/planta.js`.

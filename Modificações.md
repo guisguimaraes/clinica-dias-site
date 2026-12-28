@@ -2,6 +2,19 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
+## 28/12/2026: versão de celular com cara de app
+
+Quem abre o site no celular vê uma versão com barra embaixo (Início, Buscar, Agendar, Exames e Mais), tela de resultado de exames e tela cheia de cada médico. **Computador e tablet continuam iguais**: as páginas foram comparadas por imagem antes e depois, sem diferença.
+
+- **Onde fica:** pasta `site/app/`. `index.html` (as quatro telas), `app.css`, `app.js`, `dados.js` (textos, grafia dos nomes e lista de reserva) e `barra.css` (barra, agenda, aviso de cookies e topo das páginas de dentro).
+- **Quem decide é o aparelho:** o `.htaccess` entrega `app/index.html` em `/` e `/exames.html` quando o navegador é de celular (`iPhone|iPod|Android.*Mobile`). O endereço não muda, e o `Vary: User-Agent` avisa o Google. As páginas de dentro (A clínica, Atendimento, Meus agendamentos, Privacidade e 404) são os mesmos arquivos: um script no `<head>` faz o mesmo teste e liga a barra. **Ao mudar o teste, mude nos três lugares:** `.htaccess`, `<head>` das cinco páginas e `vite.config.js`.
+- **Desligar rápido:** comentar as duas últimas linhas do bloco "Celular" no `.htaccess`. A página inicial e a de exames voltam a ser as de antes no celular.
+- **Médicos:** a lista vem da agenda a cada visita. Quem entra ou sai no Feegow muda sozinho. Se a agenda não responder, vale a do `dados.js`. Especialidade nova aparece sem texto até alguém escrever no `dados.js`.
+- **Foto de médico nova:** `app/medicos/p/<nome>.jpg` (400×500) e `app/medicos/g/<nome>.jpg` (800×1000), e o nome na lista `fotos` do `dados.js`. As fotos são as originais: **não reduzir nem comprimir**.
+- **Agenda:** é a mesma janela do site. O `agenda.js` ganhou `data-agenda-medico` (abre com o médico escolhido) e `data-passo` (em que passo está). No celular, o botão voltar desfaz um passo por vez e não sai do site. Foi para `?v=8`.
+- **Clarity:** no app, o que mostra especialidade, médico, exame ou busca tem `data-clarity-mask`, e nada disso aparece no endereço. O aviso de cookies espera na tela de exames, para não tapar o botão do resultado. Conferido lendo o que seria enviado.
+- **Ao mudar:** aumente o `?v` do arquivo no `app/index.html`. O do `barra.css` também está nas cinco páginas de dentro.
+
 ## 23/12/2026: Microsoft Clarity (mapa de calor e gravação das visitas)
 
 - **Projeto:** "Clínica Dias" em clarity.microsoft.com, código `zxon6lgspf`, setor Saúde e Bem-estar. Para esse setor a Microsoft exige termos adicionais (já aceitos): **nenhum dado de saúde pode ir para o Clarity**. As travas abaixo existem por causa disso.

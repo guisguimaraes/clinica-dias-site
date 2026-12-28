@@ -27,6 +27,13 @@ ErrorDocument 404 /404.html
   RewriteRule ^contato\.html$ /atendimento.html [L,R=301]
   RewriteRule ^localizacao\.html$ /atendimento.html [L,R=301]
 
+  # Celular: a página inicial e a de exames são a versão com cara de app (pasta app/). O endereço não muda. Computador e
+  # tablet continuam com index.html e exames.html. As páginas de dentro fazem o mesmo teste no <head>: mudou aqui, mude lá.
+  RewriteCond %{THE_REQUEST} \s/app/(index\.html)?[?\s]
+  RewriteRule ^app/ / [L,R=302]
+  RewriteCond %{HTTP_USER_AGENT} (iPhone|iPod|Android.*Mobile)
+  RewriteRule ^(index\.html|exames\.html)?$ /app/index.html [L]
+
   # Bloqueia arquivos ocultos e de backup/código (menos o desafio do certificado).
   # .json e .mjs NÃO entram aqui: o passeio (luz.json) e o mapa (maplibre-gl.mjs) precisam deles.
   RewriteCond %{REQUEST_URI} !^/\.well-known/
@@ -56,6 +63,10 @@ ErrorDocument 404 /404.html
   </FilesMatch>
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # o mesmo endereço muda conforme o aparelho: avisa o Google e qualquer cache no caminho
+  <FilesMatch "^(index|exames)\.html$">
+    Header merge Vary "User-Agent"
   </FilesMatch>
 </IfModule>
 

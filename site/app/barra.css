@@ -51,11 +51,12 @@ html[data-tela=exames] { --vao: var(--capa); }
 .ag-passo, .ag-opcoes__grupo, .ag-horas__grupo > p, .ag-comp dt, .ag-comp__quando, .ag-comp__mes, .ag-comp__sem, .ag-pagar__rot, .ag-levar > p { font-size: .92rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .ag-passo, .ag-horas__grupo > p { color: var(--apagado); }
 .ag-cabeca h2 { margin-top: 2px; font-size: 1.62rem; font-weight: 500; line-height: 1.15; }
+.ag-cabeca h2, .ag-comp dd small { text-wrap: balance; }
 .ag-fechar { border: 0; border-radius: 50%; background: var(--branco); }
 .ag-aviso-teste, .ag-feito__teste { margin-bottom: 10px; padding: 11px 16px; border-radius: 18px; font-size: .92rem; font-weight: 400; color: var(--noite); }
 .ag-busca { height: 56px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--branco); }
 .ag-busca:focus-within { box-shadow: 0 0 0 2px var(--noite); }
-.ag-busca input { font-size: 1rem; }
+.ag-busca input { font-size: 1rem; text-overflow: ellipsis; }
 .ag-esps, .ag-meds, .ag-unis { gap: 8px; margin-top: 12px; }
 .ag-esps li { border: 0; }
 .ag-esp, .ag-med, .ag-uni { min-height: 64px; padding: 9px 14px 9px 20px; border: 0; border-radius: 32px; background: var(--branco); box-shadow: none; }
@@ -98,22 +99,29 @@ button.ag-dia small, .ag-dia small { font-size: .62rem; letter-spacing: 0; text-
 .ag-resumo { font-size: .94rem; line-height: 1.35; text-wrap: balance; }
 .ag-voltar { min-height: 56px; padding: 0 24px; border-radius: 99px; background: var(--branco); text-decoration: none; }
 .ag .botao { border-radius: 99px; text-align: center; }
+@media (max-width: 760px) { .ag-esp { grid-template-columns: minmax(0, 1fr) auto; } } /* nesta largura as fotos da lista somem */
+/* consulta marcada: a sombra mostra que o texto continua atrás dos botões */
+.ag.is-feito .ag-pe { position: relative; z-index: 1; padding-top: 14px; box-shadow: 0 -6px 14px rgba(43, 65, 97, .10); }
+.ag-pe__feito .botao { min-height: 56px; padding-left: 8px; padding-right: 8px; font-size: clamp(.92rem, 4.1vw, 1rem); }
+.ag-pe__feito .botao-linha { border-color: transparent; background: var(--branco); }
+@media (min-width: 350px) { .ag-pe__feito .botao { white-space: nowrap; } }
 .ag-gira { flex: none; }
 
 /* páginas de dentro (A clínica, Atendimento, Meus agendamentos, Privacidade e 404): saem o topo e o menu, entram Voltar
    e a barra. No HTML os dois têm hidden, então só aparecem com este arquivo */
 .pagina-app, .pagina-app body { background: var(--fundo); }
 .pagina-app { -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(80px + var(--alto)); }
-.pagina-app body { padding: 0 env(safe-area-inset-right, 0px) calc(var(--barra) + 34px + var(--base)) env(safe-area-inset-left, 0px); }
+.pagina-app body { padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+.pagina-app .rodape { padding-bottom: calc(var(--barra) + 64px + var(--base)); }
 .pagina-app .topo { display: none !important; }
 .pagina-app .barra { display: grid; }
-.pagina-app .cabeca-dentro { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; min-height: 66px; padding: var(--alto) var(--lado) 0; background: var(--fundo); }
+.pagina-app .cabeca-dentro { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; min-height: 66px; padding: var(--alto) var(--lado) 0; background: var(--fundo); box-shadow: 0 6px 14px rgba(43, 65, 97, .10); }
 .cabeca-dentro .bola { position: absolute; left: var(--lado); }
 .cabeca-dentro .i { transform: scaleX(-1); }
 .cabeca-dentro img { width: 118px; height: auto; clip-path: inset(0 0 12% 0); }
 
-/* aviso de cookies: em cima da barra. Na tela de exames ele espera: ali o botão do resultado não pode ficar tapado */
-.app .aviso-cookies, .pagina-app .aviso-cookies { left: 12px; right: 12px; bottom: calc(var(--barra) + 46px + var(--base)); display: grid; gap: 12px; max-width: 480px; margin: 0 auto; padding: 16px 16px 14px 18px; border: 0; border-radius: var(--canto); box-shadow: 0 12px 34px -6px rgba(43, 65, 97, .3); }
+/* aviso de cookies: sai de trás da barra, encostado nela. Na tela de exames ele espera: ali o botão do resultado não pode ficar tapado */
+.app .aviso-cookies, .pagina-app .aviso-cookies { z-index: 19; left: 0; right: 0; bottom: 0; display: grid; gap: 12px; max-width: 520px; margin: 0 auto; padding: 20px 20px calc(var(--barra) + 52px + var(--base)); border: 0; border-radius: var(--canto) var(--canto) 0 0; box-shadow: 0 -6px 24px rgba(43, 65, 97, .14); }
 .app .aviso-cookies[hidden], .pagina-app .aviso-cookies[hidden], .app[data-tela=exames] .aviso-cookies { display: none; }
 .app .aviso-cookies p, .pagina-app .aviso-cookies p { font-size: .96rem; font-weight: 400; line-height: 1.4; color: #46536A; }
 .app .aviso-cookies__acoes, .pagina-app .aviso-cookies__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

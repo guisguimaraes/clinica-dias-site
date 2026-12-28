@@ -28,10 +28,24 @@ const vendorCru = {
   },
 };
 
+// Celular recebe a versão com cara de app na página inicial e na de exames, como faz o site/.htaccess na VPS.
+const appNoCelular = {
+  name: 'app-no-celular',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const [caminho, busca] = (req.url || '').split('?');
+      if (/^\/(index\.html|exames\.html)?$/.test(caminho) && /iPhone|iPod|Android.*Mobile/.test(req.headers['user-agent'] || '')) {
+        req.url = '/app/index.html' + (busca ? '?' + busca : '');
+      }
+      next();
+    });
+  },
+};
+
 export default defineConfig({
   root: 'site',
   appType: 'mpa',
   publicDir: false,
   server: { host: '0.0.0.0', port: 4321, strictPort: true },
-  plugins: [vendorCru],
+  plugins: [vendorCru, appNoCelular],
 });
