@@ -4,7 +4,8 @@
       O aviso é curto de propósito; a explicação completa fica em privacidade.html#analise.
    2. Este arquivo NÃO entra em agendamentos.html (área do paciente) nem no passeio/.
    3. A gravação para quando a janela de agendar abre (o agenda.js chama cdClarity.parar()) e só volta na próxima
-      página: depois de usada, a janela guarda dados do paciente no HTML mesmo fechada.
+      página: depois de usada, a janela guarda dados do paciente no HTML mesmo fechada. Se a janela abrir antes de este
+      arquivo chegar (internet lenta), o agenda.js deixa window.cdAgendou marcado e a gravação nem começa.
    4. Só envia dados no domínio da clínica. No computador o aviso aparece, mas nada é enviado.
 
    A escolha fica no localStorage (cd-cookies = "sim" ou "nao"). Um botão com data-cookies-escolha reabre o aviso. */
@@ -127,6 +128,7 @@
   });
 
   window.cdClarity = { parar: parar };
+  if (window.cdAgendou) parar(); // a janela de agendar abriu antes de este arquivo chegar
 
   pintar();
   if (escolha() === "sim") ligar();

@@ -2,6 +2,15 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
+## 28/12/2026 (noite): privacidade, busca e campos
+
+- **Clarity:** se a janela de agendar abrir antes de o `clarity.js` chegar (internet lenta), a gravação nem começa: o `agenda.js` marca `window.cdAgendou` e o `clarity.js` lê. O campo de busca do celular tem `data-privado="hidden"`, que faz o Clarity ignorar o que é digitado (não tirar). A clínica e Atendimento, no celular, também escondem os nomes (`data-clarity-mask` no `<main>`).
+- **Meus agendamentos (celular e computador):** depois de 30 minutos sem uso, a lista sai da tela sozinha e o CPF não fica escrito.
+- **Campos:** colar o CPF, a data ou o celular com texto, espaço ou +55 na frente funciona.
+- **Pagamento, na janela de agendar:** se os convênios não carregam, aparece "Tentar de novo".
+- **Textos do computador:** a página inicial diz 2 unidades (dizia 3), e Atendimento não promete mais mostrar quem atende cada convênio.
+- **Busca do celular:** "resultado" leva a Exames, "convênio" ou o nome do plano abre a lista de convênios, e o plural funciona ("cataratas").
+
 ## 28/12/2026 (noite): correções da revisão geral
 
 Nada mudou no visual aprovado. São consertos achados testando tudo de novo no celular e no computador.

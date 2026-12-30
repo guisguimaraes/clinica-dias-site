@@ -7,7 +7,7 @@
 .dentro[data-tela=foto]:not(.fundo) .aviso-cookies { display: none; } /* em A clínica, o aviso espera a pessoa descer */
 .dentro ::selection { background: #FFD9B0; color: var(--noite); }
 .dentro h1:focus { outline: 0; } /* o foco vai para o título só para o leitor de tela */
-.junto { white-space: nowrap; }
+.junto, .dentro a[href="tel:192"], [data-politica] a[href*="wa.me"] { white-space: nowrap; }
 .volta .i { transform: scaleX(-1) translateX(1px); }
 .dentro .titulo { margin-top: 16px; }
 .intro { text-wrap: pretty; margin-top: 8px; font-size: 1.06rem; line-height: 1.45; color: #46536A; }

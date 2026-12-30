@@ -114,7 +114,7 @@
   var lastTrigger = null;
   var pedidoInicial = null;
   var PRECOS = {}; // "med:uni:esp" -> resposta de /api/precos | "carregando" | "erro"
-  var CONV = {}; // "med:esp" -> lista | "carregando"
+  var CONV = {}; // "med:esp" -> lista | "carregando" | "erro"
 
   function reset() {
     S = { step: ESP, esp: null, medico: null, unidade: null, slots: null, dia: null, slot: null, pag: null, convenio: null,
@@ -360,7 +360,7 @@
         CONV[k] = j.convenios || [];
       })
       .catch(function () {
-        CONV[k] = [];
+        CONV[k] = "erro";
       })
       .then(function () {
         if (!modal.hidden && S.medico && chaveConv() === k && S.step === PAG) render();
@@ -427,7 +427,7 @@
     S.step = HOR;
     // os preços e os convênios demoram no Feegow: já começam a vir enquanto a pessoa escolhe o horário. O que falhou é pedido de novo
     if (PRECOS[chavePreco()] === "erro") delete PRECOS[chavePreco()];
-    if (CONV[chaveConv()] && !CONV[chaveConv()].length) delete CONV[chaveConv()];
+    if (CONV[chaveConv()] === "erro" || (CONV[chaveConv()] && !CONV[chaveConv()].length)) delete CONV[chaveConv()];
     carregarPrecos();
     carregarConvenios();
   }
@@ -441,6 +441,7 @@
   /* ------------------------------------------------------------ abrir e fechar */
 
   function open(trigger) {
+    window.cdAgendou = true; // se o clarity.js ainda não chegou, ele lê isto e nem começa a gravar
     if (window.cdClarity) window.cdClarity.parar(); // a gravação do Clarity nunca vê o agendamento
     lastTrigger = trigger;
     reset();
@@ -841,6 +842,7 @@
     var convSel = "";
     if (S.pag === "convenio") {
       if (conv === "carregando" || !conv) convSel = carregando("Buscando os convênios que " + esc(S.medico.nome) + " atende…");
+      else if (conv === "erro") convSel = '<p class="ag-nota">Os convênios não carregaram. Tente de novo ou chame no ' + ZAP_AGENDAR + '.</p><button type="button" class="botao botao-linha ag-denovo">Tentar de novo</button>';
       else if (!conv.length) convSel = '<p class="ag-nota">Não conseguimos carregar os convênios agora. Para marcar pelo convênio, chame no ' + ZAP_AGENDAR + ".</p>";
       else convSel =
         '<label class="ag-campo ag-campo--conv"><span>Qual é o seu convênio?</span><select name="convenio"><option value="">Escolha na lista</option>' +
@@ -875,6 +877,11 @@
         render();
       });
     });
+    var denovo = corpo.querySelector(".ag-denovo");
+    if (denovo) denovo.addEventListener("click", function () {
+      delete CONV[chaveConv()];
+      render();
+    });
     var sel = corpo.querySelector("[name=convenio]");
     if (sel) sel.addEventListener("change", function () {
       var id = +sel.value;
@@ -899,7 +906,7 @@
       if (e) e.textContent = S.convErro;
       else {
         err.hidden = false;
-        err.textContent = "Os convênios ainda estão carregando. Espere um instante.";
+        err.textContent = CONV[chaveConv()] === "carregando" ? "Os convênios ainda estão carregando. Espere um instante." : "Os convênios não carregaram. Escolha outra forma de pagamento ou chame no WhatsApp.";
       }
       return false;
     }
@@ -959,16 +966,18 @@
     mask(form.cpf, function (v) {
       v = v.replace(/\D/g, "").slice(0, 11);
       return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-    });
+    }, 11);
     mask(form.nascimento, function (v) {
       v = v.replace(/\D/g, "").slice(0, 8);
       return v.replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2");
-    });
+    }, 8);
     if (form.celular) mask(form.celular, function (v) {
-      v = v.replace(/\D/g, "").slice(0, 11);
+      v = v.replace(/\D/g, "").replace(/^0+/, "");
+      if (v.length > 11 && v.slice(0, 2) === "55") v = v.slice(2); // o celular às vezes completa com o +55 na frente
+      v = v.slice(0, 11);
       if (v.length > 10) return v.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
       return v.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3").replace(/^\((\d{0,2})\) ?-?$/, "$1");
-    });
+    }, 10);
     form.querySelector(".ag-ident__btn").addEventListener("click", function () {
       if (S.cad && S.cad !== "buscando") return trocarIdent(form.cpf);
       buscarCadastro();
@@ -1076,12 +1085,21 @@
       });
   }
 
-  function mask(input, fn) {
+  // cheio: com quantos números o campo está completo
+  function mask(input, fn, cheio) {
     input.addEventListener("input", function () {
       var antes = input.value.slice(0, input.selectionStart).replace(/\D/g, "").length, i = 0;
       input.value = fn(input.value);
       while (i < input.value.length && antes > 0) if (/\d/.test(input.value[i++])) antes--;
       if (document.activeElement === input) input.setSelectionRange(i, i);
+    });
+    // colou o número inteiro com espaço ou texto junto ("CPF: 123…"): o maxlength cortaria o fim
+    input.addEventListener("paste", function (e) {
+      var t = (e.clipboardData && e.clipboardData.getData("text")) || "";
+      if (t.replace(/\D/g, "").length < cheio) return;
+      e.preventDefault();
+      input.value = fn(t);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
   function lerDados() {

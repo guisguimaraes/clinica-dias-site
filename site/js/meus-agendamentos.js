@@ -96,10 +96,12 @@
     return esc(texto).replace(ZAP, ZAP_LINK);
   }
   var uso = Date.now(), VENCEU = "Sua sessão terminou. Entre de novo para ver as suas consultas.";
-  // passou dos 30 minutos com a página guardada: a lista sai da tela na volta
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && S.sessao && Date.now() - uso > 18e5) sairLocal(VENCEU);
-  });
+  // passou dos 30 minutos sem uso: a lista sai da tela sozinha. Com a janela de agendar aberta, espera ela fechar
+  function venceu() {
+    if (S.sessao && Date.now() - uso > 18e5 && !document.querySelector(".ag.is-open")) sairLocal(VENCEU);
+  }
+  document.addEventListener("visibilitychange", venceu);
+  setInterval(venceu, 3e4);
   function pedir(metodo, caminho, corpo) {
     var h = { Accept: "application/json" }, dono = S.sessao;
     if (corpo) h["Content-Type"] = "application/json";
@@ -134,12 +136,20 @@
   }
 
   // o cursor fica depois do mesmo número em que estava: dá para corrigir no meio
-  function mascara(input, fn) {
+  function mascara(input, fn, cheio) {
     input.addEventListener("input", function () {
       var antes = input.value.slice(0, input.selectionStart).replace(/\D/g, "").length, i = 0;
       input.value = fn(input.value.replace(/\D/g, ""));
       while (i < input.value.length && antes > 0) if (/\d/.test(input.value[i++])) antes--;
       if (document.activeElement === input) input.setSelectionRange(i, i);
+    });
+    // colou o número inteiro com espaço ou texto junto ("CPF: 123…"): o maxlength cortaria o fim
+    input.addEventListener("paste", function (e) {
+      var d = ((e.clipboardData && e.clipboardData.getData("text")) || "").replace(/\D/g, "");
+      if (d.length < cheio) return;
+      e.preventDefault();
+      input.value = fn(d);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
   function fmtCpf(d) {
@@ -182,8 +192,8 @@
     var form = root.querySelector("form");
     var err = form.querySelector(".agenda__error");
     var btn = form.querySelector("button");
-    mascara(form.cpf, fmtCpf);
-    mascara(form.nascimento, fmtData);
+    mascara(form.cpf, fmtCpf, 11);
+    mascara(form.nascimento, fmtData, 8);
     (form.cpf.value ? form.nascimento : form.cpf).focus({ preventScroll: true });
 
     form.addEventListener("submit", function (e) {
@@ -224,8 +234,13 @@
   function sairLocal(msg) {
     clearInterval(relogio);
     S.sessao = null;
-    S.proximas = S.historico = null;
+    S.proximas = S.historico = S.aviso = null;
     gravar(null);
+    try {
+      sessionStorage.removeItem("cd-cpf"); // o CPF não volta escrito para quem usar o computador depois
+    } catch (e) {
+      /* sem armazenamento */
+    }
     telaEntrar(msg);
   }
 
@@ -569,12 +584,6 @@
     if (!t || !root.contains(t)) return;
     if (t.classList.contains("meus__sair")) {
       pedir("POST", "meus/sair", {}).catch(function () {});
-      S.aviso = null;
-      try {
-        sessionStorage.removeItem("cd-cpf");
-      } catch (e2) {
-        /* sem armazenamento */
-      }
       return sairLocal();
     }
     if (S.aberto && S.aberto.enviando) return;

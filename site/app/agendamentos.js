@@ -83,8 +83,10 @@
     return String(t).replace(/(l)igue para (?=\(31\) 3849-6156)/gi, function (tudo, l) { return (l === "L" ? "Chame" : "chame") + " no WhatsApp "; });
   }
   var uso = Date.now(), VENCEU = "Sua sessão terminou. Entre de novo para ver as suas consultas.";
-  // passou dos 30 minutos com a página guardada: a lista sai da tela na volta
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && S.sessao && Date.now() - uso > 18e5) sair(VENCEU); });
+  // passou dos 30 minutos sem uso: a lista sai da tela sozinha. Com a janela de agendar aberta, espera ela fechar
+  function venceu() { if (S.sessao && Date.now() - uso > 18e5 && !$(".ag.is-open")) sair(VENCEU); }
+  document.addEventListener("visibilitychange", venceu);
+  setInterval(venceu, 3e4);
   function pedir(metodo, caminho, corpo) {
     var h = { Accept: "application/json" }, dono = S.sessao;
     if (corpo) h["Content-Type"] = "application/json";
@@ -137,6 +139,14 @@
       if (document.activeElement === campo) campo.setSelectionRange(i, i);
       if (!erro.hidden) mostraErro("");
     });
+    // colou o número inteiro com espaço ou texto junto ("CPF: 123…"): o maxlength cortaria o fim
+    campo.addEventListener("paste", function (e) {
+      var d = ((e.clipboardData && e.clipboardData.getData("text")) || "").replace(/\D/g, "");
+      if (d.length < tamanho) return;
+      e.preventDefault();
+      campo.value = fn(d.slice(0, tamanho));
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
   }
   function cpfBonito(d) { return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2"); }
   mascara(form.cpf, 11, cpfBonito);
@@ -172,14 +182,14 @@
     S.sessao = S.proximas = S.historico = null;
     S.tudo = false;
     gravar(null);
+    form.reset(); // o CPF não fica escrito para quem pegar o aparelho depois
+    try { sessionStorage.removeItem("cd-cpf"); } catch (e) { /* sem armazenamento */ }
     fecha();
     troca(function () { tela("entrar"); window.scrollTo(0, 0); avisa(""); caixa.innerHTML = passadas.innerHTML = ""; mostraErro(msg || ""); });
   }
   $("[data-sair]").addEventListener("click", function () {
     pedir("POST", "meus/sair", {}).catch(function () {});
     sair();
-    form.reset();
-    try { sessionStorage.removeItem("cd-cpf"); } catch (e) { /* sem armazenamento */ }
   });
 
   /* ------------------------------------------------------------ buscar */
@@ -432,7 +442,7 @@
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-acao],[data-fechar],[data-dia],[data-hora],[data-confirma],[data-todas],[data-de-novo]");
-    if (!t || t.closest(".ag")) return; // a janela de agendar cuida dos botões dela
+    if (!t || !t.isConnected || t.closest(".ag")) return; // a janela de agendar cuida dos botões dela, e o dia tocado lá já saiu da página
     if (R && R.enviando && !t.hasAttribute("data-fechar")) return;
     if (t.hasAttribute("data-fechar")) return fecha();
     if (t.hasAttribute("data-todas")) { S.tudo = true; return pintaHistorico(); }

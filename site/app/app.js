@@ -258,6 +258,16 @@
     return '<li><button type="button" class="item" data-medico="' + d.id + '">' + cara(d, "item-foto") + '<span class="item-t">' + esc(d.nome) +
       "<small>" + esc(d.esp.map(areaCurta).join(", ")) + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
   }
+  // o que não é médico, exame nem especialidade, mas tem lugar certo no app
+  function atalhos() {
+    var t = limpa(q.value.trim()), v = "";
+    function linha(acao, icone, nome, sub) {
+      v += '<li><button type="button" class="item" ' + acao + '><span class="item-foto vazia">' + ico(icone) + '</span><span class="item-t">' + nome + "<small>" + sub + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
+    }
+    if (/(^| )(result|laudo)/.test(t)) linha('data-ir="exames"', "exame", "Resultado de exames", "Abrir no portal do paciente");
+    if (/(^| )(conveni|planos?( |$))/.test(t) || (t.length > 3 && CONVENIOS.some(function (c) { return comeco(c[0], t) >= 0; }))) linha('data-folha="convenios"', "cartao", "Convênios", "Planos e cartões aceitos");
+    return v;
+  }
   function mostra(so) { // so: uma palavra da frase que não achou nada inteira
     var frase = typeof so !== "string", t = frase ? limpa(q.value.trim()).replace(/\s+/g, " ") : so, buscando = t.length >= 2, html, poucos = false, ps = palavras(t);
     if (!buscando) {
@@ -282,9 +292,12 @@
       var servicos = acha(true), parecidos = acha(false);
       html = porNome.map(function (e) { return linhaEsp(e); }).join("") + servicos.join("") +
         porTexto.map(function (e) { return linhaEsp(e, trecho(e.texto, t)); }).join("") + parecidos.join("") + gente.map(linhaMed).join("");
-      poucos = !!html && porNome.length + servicos.length + porTexto.length + parecidos.length + gente.length < 5;
+      if (/^(precos?|valor(es)?|quanto)( |$)/.test(t)) html = ""; // "preço" não é diagnóstico "precoce"
+      poucos = !!(html || atalhos()) && porNome.length + servicos.length + porTexto.length + parecidos.length + gente.length < 5;
       if (!html && frase && ps.some(function (p) { return p.length > 3; }) && (ps.length > 1 || ps[0] !== t)) // a palavra mais comprida primeiro
         return ps.sort(function (a, b) { return b.length - a.length; }).some(function (p) { if (p.length < 4) return false; mostra(p); return !$(".nada", lista); });
+      if (!html && t.length > 4 && /[aeo]s$/.test(t)) return mostra(t.slice(0, -1)); // "cataratas" acha catarata
+      html = atalhos() + html;
       if (!html) html = '<li class="nada">Não achei nada com esse nome. Chame no <a' + link(ZAP) + ">WhatsApp</a> que a recepção te ajuda.</li>";
     }
     lista.innerHTML = html;

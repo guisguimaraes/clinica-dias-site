@@ -32,7 +32,7 @@
     // dos slides (p2 e p3) não mudam o endereço: ficam só no histórico, e o voltar do celular funciona
     window.cdTela = function () {
       if (history.state && /^p[23]$/.test(history.state.tela)) return history.state.tela;
-      var h = { especialidades: 'buscar', medicos: 'buscar', mais: 'mais', unidades: 'mais', 'como-chegar': 'mais', convenios: 'inicio', cardfacil: 'inicio' }[location.hash.slice(1)];
+      var h = { __proto__: null, especialidades: 'buscar', medicos: 'buscar', mais: 'mais', unidades: 'mais', 'como-chegar': 'mais', convenios: 'inicio', cardfacil: 'inicio' }[location.hash.slice(1)];
       return h || (/\/exames\.html$/.test(location.pathname) ? 'exames' : 'inicio');
     };
     document.documentElement.setAttribute('data-tela', cdTela());
@@ -60,10 +60,10 @@
   <link rel="stylesheet" href="/css/agenda.css?v=4">
   <link rel="stylesheet" href="/app/barra.css?v=4">
   <link rel="stylesheet" href="/app/app.css?v=3">
-  <script src="/js/agenda.js?v=10" defer></script>
-  <script src="/js/clarity.js?v=1" defer></script>
+  <script src="/js/agenda.js?v=11" defer></script>
+  <script src="/js/clarity.js?v=2" defer></script>
   <script src="/app/dados.js?v=4" defer></script>
-  <script src="/app/app.js?v=4" defer></script>
+  <script src="/app/app.js?v=5" defer></script>
 </head>
 <body>
 
@@ -147,7 +147,8 @@
     <form class="busca" role="search" data-form>
       <svg class="i"><use href="#i-lupa"/></svg>
       <label class="so-leitor" for="q">Buscar especialidade, médico ou sintoma</label>
-      <input id="q" type="search" placeholder="Médico, exame ou sintoma" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <!-- data-privado="hidden": não tirar. Com ele o Clarity não recebe nada do que é digitado aqui -->
+      <input id="q" type="search" data-privado="hidden" placeholder="Médico, exame ou sintoma" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
     </form>
     <div class="abas" role="group" aria-label="O que mostrar">
       <button type="button" data-lista="especialidades" aria-pressed="true">Especialidades</button>
