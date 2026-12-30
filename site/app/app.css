@@ -21,9 +21,10 @@ h2 { font-size: 1.24rem; font-weight: 600; line-height: 1.2; letter-spacing: -.0
 
 /* slides do início. A foto já vem com o fundo, e o texto fica na metade livre dela */
 .slides { margin-top: 10px; }
-.slides-fila { display: flex; gap: 12px; margin: 0 calc(var(--lado) * -1); padding: 0 var(--lado); scroll-padding-inline: var(--lado); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides-fila { position: relative; display: flex; gap: 12px; margin: 0 calc(var(--lado) * -1); padding: 0 var(--lado); scroll-padding-inline: var(--lado); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .slides-fila::-webkit-scrollbar { display: none; }
 .slides-fila > li { flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.slides-fila > [data-copia="3"] { position: absolute; top: 0; left: calc(3 * var(--lado) - 12px - 100%); width: calc(100% - 2 * var(--lado)); scroll-snap-align: none; } /* antes do primeiro, fora da rolagem: só a ponta aparece */
 .bolinhas { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
 .bolinhas i { width: 6px; height: 6px; border-radius: 9px; background: #C2CCD6; }
 .bolinhas .ativa { width: 20px; background: var(--petroleo-fundo); }
@@ -238,8 +239,8 @@ html.vt-pagina .aberto .banner-texto { view-transition-name: banner-texto; } htm
 /* tela baixa (iPhone com a barra do navegador): os médicos cabem inteiros antes do botão Agendar */
 @media (max-height: 740px) { .slides { margin-top: 6px; } .banner { height: 172px; } .bolinhas { margin-top: 8px; } .banner-texto { top: 18px; } .banner-botao { bottom: 16px; } .linha-titulo { margin: 15px 0 3px; } .slides + .linha-titulo { margin-top: 13px; } .marca-c { height: 58px; } [data-marcas]:empty { height: 94px; } }
 @media (max-width: 374px) { .banner { height: 172px; } .banner-texto { font-size: min(1.62rem, 26px); left: 18px; } button.banner .banner-texto { font-size: min(1.38rem, 22.1px); } .banner-botao { left: 18px; bottom: 18px; padding: 0 16px; font-size: 1rem; } .marca-c { width: 98px; } .filme { width: 176px; } .filme-largo { width: 250px; } }
-@media (max-width: 355px) { li:first-child > .banner img { object-position: 88% 50%; } .banner-botao { padding: 0 14px; } } /* o botão não encosta na manga */
-@media (max-width: 335px) { li:first-child > .banner img { object-position: 82% 50%; } li:first-child > .banner .banner-botao { padding: 0 13px; font-size: .95rem; } .banner-texto { font-size: min(1.5rem, 24px); } button.banner .banner-texto { font-size: min(1.24rem, 20px); } .abas button { font-size: .95rem; } .cartao-cf { grid-template-columns: 82px 1fr auto; gap: 12px; padding-left: 16px; } .cartao-cf img { width: 82px; } }
+@media (max-width: 355px) { li:first-child > .banner img, [data-copia="1"] > .banner img { object-position: 88% 50%; } .banner-botao { padding: 0 14px; } } /* o botão não encosta na manga */
+@media (max-width: 335px) { li:first-child > .banner img, [data-copia="1"] > .banner img { object-position: 82% 50%; } li:first-child > .banner .banner-botao, [data-copia="1"] > .banner .banner-botao { padding: 0 13px; font-size: .95rem; } .banner-texto { font-size: min(1.5rem, 24px); } button.banner .banner-texto { font-size: min(1.24rem, 20px); } .abas button { font-size: .95rem; } .cartao-cf { grid-template-columns: 82px 1fr auto; gap: 12px; padding-left: 16px; } .cartao-cf img { width: 82px; } }
 @media (max-height: 740px) { .capa-topo h1 { font-size: 1.8rem; } .play { margin-top: 18px; gap: 9px; } .play-bola { width: 76px; height: 76px; } .desce { margin-top: 10px; } .tela-capa .capa-topo { padding-bottom: calc(var(--barra) + 34px + var(--base)); } .pulso { margin-top: 14px; } .pulso .play-bola { width: 82px; height: 82px; } .batida { top: 1px; } .tela-capa .desce { margin-top: 11px; } .pulso .play { gap: 9px; } .capa-texto { --sobe: 112px; } }
 @media (max-height: 740px) { .tela-capa .capa-texto { --sobe: 104px; } .tela-capa .capa-foto img { object-position: 50% 26%; } }
 @media (max-height: 600px) { .capa-topo h1 { font-size: 1.65rem; } .play { margin-top: 14px; } .play-bola { width: 68px; height: 68px; } .desce { margin-top: 4px; min-height: 44px; } .capa-texto { --sobe: 84px; } }

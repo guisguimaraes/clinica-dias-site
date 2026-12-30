@@ -378,16 +378,41 @@
     if (fundo !== raiz.classList.contains("fundo")) { raiz.classList.toggle("fundo", fundo); tom(); }
   }, { passive: true });
 
-  /* slides do início: dão uma volta sozinhos, devagar, e param no resultado de exames. Qualquer toque na página para a
-     volta de vez, para o botão não andar embaixo do dedo */
-  var slides = $("[data-slides]"), bolinhas = $$("[data-bolinhas] i"), volta = null, passou = 0;
+  /* slides do início: passam sozinhos de 4 em 4 segundos, sem parar (pedido de 30/12/2026). Cópias do primeiro e do segundo
+     no fim da fila deixam a volta seguir para a frente: chegou numa cópia, a fila pula para o slide de verdade. A do terceiro
+     fica fora da rolagem, antes do primeiro, só para a ponta dele aparecer (app.css): assim nada muda na tela na hora do pulo.
+     Dedo no slide, página rolada, janela aberta ou outra tela: a contagem zera e espera */
+  var slides = $("[data-slides]"), bolinhas = $$("[data-bolinhas] i"), TOTAL = bolinhas.length, segura = false, tempo = 0, assenta = null;
+  var TECLADO = window.CSS && CSS.supports && CSS.supports("selector(:focus-visible)"); // iPhone antigo não conhece, e daria erro
+  [0, 1, 2].forEach(function (n) {
+    var copia = slides.children[n].cloneNode(true);
+    copia.setAttribute("aria-hidden", "true");
+    copia.setAttribute("data-copia", n + 1);
+    copia.firstElementChild.setAttribute("tabindex", "-1");
+    slides.appendChild(copia);
+  });
   function passoSlide() { return slides.children[1].offsetLeft - slides.children[0].offsetLeft; }
+  function ondeSlide() { return passoSlide() ? Math.round(slides.scrollLeft / passoSlide()) : 0; }
+  function voltaAoPrimeiro() {
+    var n = ondeSlide();
+    if (!segura && n >= TOTAL) slides.scrollTo({ left: passoSlide() * (n - TOTAL), behavior: "instant" });
+  }
   slides.addEventListener("scroll", function () {
     if (!passoSlide()) return; // início escondido
-    var n = Math.round(slides.scrollLeft / passoSlide());
+    var n = ondeSlide() % TOTAL;
     bolinhas.forEach(function (b, i) { b.classList.toggle("ativa", i === n); });
+    clearTimeout(assenta);
+    assenta = setTimeout(voltaAoPrimeiro, 140);
   }, { passive: true });
-  function paraSlides() { clearInterval(volta); }
+  slides.addEventListener("touchstart", function () { segura = true; tempo = 0; }, { passive: true });
+  ["touchend", "touchcancel"].forEach(function (ev) {
+    slides.addEventListener(ev, function (e) {
+      if (e.touches.length) return; // ainda tem outro dedo
+      segura = false; tempo = 0;
+      clearTimeout(assenta);
+      assenta = setTimeout(voltaAoPrimeiro, 400);
+    }, { passive: true });
+  });
   // a fila andou no instante do toque: vale o slide que a pessoa estava vendo
   var saiu = null, quando = 0;
   slides.addEventListener("click", function (e) {
@@ -398,17 +423,19 @@
     e.stopPropagation();
     certo.click();
   }, true);
-  if (!QUIETO.matches) {
-    volta = setInterval(function () {
-      if (document.hidden || atual !== "inicio" || raiz.classList.contains("trava") || raiz.classList.contains("agendando")) return;
-      passou++;
-      saiu = slides.querySelectorAll(".banner")[(passou - 1) % bolinhas.length];
-      quando = Date.now();
-      slides.scrollTo({ left: passoSlide() * (passou % bolinhas.length), behavior: "smooth" });
-      if (passou >= bolinhas.length) paraSlides();
-    }, 6000);
-    ["pointerdown", "wheel", "keydown"].forEach(function (ev) { document.addEventListener(ev, paraSlides, { once: true, passive: true }); });
+  function passaSlide() {
+    voltaAoPrimeiro();
+    var n = ondeSlide();
+    saiu = slides.querySelectorAll(".banner")[n % TOTAL];
+    quando = Date.now();
+    slides.scrollTo({ left: passoSlide() * (n + 1), behavior: "smooth" });
   }
+  if (!QUIETO.matches) setInterval(function () {
+    var parado = segura || document.hidden || atual !== "inicio" || raiz.classList.contains("trava") || raiz.classList.contains("agendando") ||
+      slides.getBoundingClientRect().bottom < 90 || (TECLADO && $(":focus-visible", slides));
+    tempo = parado ? 0 : tempo + 200;
+    if (tempo >= 4000) { tempo = 0; passaSlide(); }
+  }, 200);
 
   /* ------------------------------------------------------------ tela cheia de médico e de unidade
      O id ("m:hallan-reis-trindade:Cardiologia" ou "u:0") fica no histórico, fora do endereço: o voltar do celular funciona

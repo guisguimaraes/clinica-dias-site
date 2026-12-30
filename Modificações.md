@@ -2,6 +2,12 @@
 
 Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta SSH, usuário e senhas) ficam só no `.env` local, **fora deste repositório**, que é público.
 
+## 30/12/2026: slides do celular passando sozinhos
+
+- **Início do celular:** os três slides passam de 4 em 4 segundos, sem parar (antes davam uma volta e paravam). A contagem espera com o dedo no slide, a página rolada, uma janela aberta, a agenda aberta ou outra tela. Para quem pede menos movimento no aparelho, eles continuam parados.
+- **Como a volta não pisca:** no fim da fila entram cópias do primeiro e do segundo (`data-copia`), e a ponta do terceiro aparece antes do primeiro. Ao chegar numa cópia, a fila pula para o slide de verdade, e nada muda na tela.
+- Versões: `app.js` 6, `app.css` 4.
+
 ## 28/12/2026 (noite): privacidade, busca e campos
 
 - **Clarity:** se a janela de agendar abrir antes de o `clarity.js` chegar (internet lenta), a gravação nem começa: o `agenda.js` marca `window.cdAgendou` e o `clarity.js` lê. O campo de busca do celular tem `data-privado="hidden"`, que faz o Clarity ignorar o que é digitado (não tirar). A clínica e Atendimento, no celular, também escondem os nomes (`data-clarity-mask` no `<main>`).
