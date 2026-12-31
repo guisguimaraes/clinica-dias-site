@@ -7,11 +7,11 @@ Registro do que foi feito no site e na VPS. Os dados de acesso (servidor, porta 
 - **Um site só:** o `.htaccess` agora entrega as páginas de `app/` em todo aparelho. A mesma página se ajusta à tela, então não existe mais uma versão por aparelho, e o `Vary: User-Agent` saiu. As páginas antigas da raiz ficam de reserva; o comentário do `.htaccess` diz como voltar.
 - **Quando vale o desenho de computador:** tela de pelo menos 740 × 500, ou de qualquer altura se tem mouse (notebook com zoom alto). A mesma conta aparece em quatro lugares, e muda junto: `media` do `computador.css` e do `medicos.css` nas páginas, `PC` no `app.js` e o contrário dela no `barra.css`.
 - **Médicos e horários (computador e tablet):** lista com foto, onde atende, idade e os próximos horários; filtros de data, unidade e crianças; mapa das duas unidades; busca por especialidade, nome ou sintoma. Tocar num horário abre a janela de agendar já no pagamento. Cada médico tem a página dele, com valores, convênios e horários.
-- **De onde vêm os horários:** o `medicos.js` tenta `/api/vagas` (todos de uma vez). A agenda ainda não tem essa rota, então ele pede `/api/horarios` só dos médicos que estão na tela, dois por vez. O celular não pede nada disso.
+- **De onde vêm os horários:** o `medicos.js` tenta `/api/vagas` (todos de uma vez). A agenda ainda não tem essa rota, então ele pede `/api/horarios` só dos médicos que estão na tela, dois por vez. Quem sai da tela sai da fila: ao escolher uma especialidade, os médicos dela vêm na frente. O celular não pede nada disso.
 - **Rota da Portaria 2:** ia para a Rua 128, que é a Portaria 1. Agora vai pelo ponto no mapa, na frente da escada da Avenida Treze, em Atendimento, Meus agendamentos, na página do médico e na janela de Timóteo.
 - **Valor sem cadastro:** quando a consulta vem zerada da agenda, a janela de agendar diz que o valor é na recepção, no lugar de "R$ 0,00".
 - **Política de privacidade:** os nomes de médicos, especialidades e exames e a busca ficam escondidos do Clarity em todo aparelho (o texto dizia "no celular"), e o trecho do mapa não fala mais da página inicial.
-- Versões: `app.js` 7, `app.css` 5, `barra.css` 5, `agenda.js` 12, `agendamentos.js` 4. Novos: `computador.css`, `medicos.css` e `medicos.js`.
+- Versões: `app.js` 7, `app.css` 5, `barra.css` 5, `agenda.js` 12, `agendamentos.js` 4. Novos: `computador.css` 1, `medicos.css` 1 e `medicos.js` 2.
 
 ## 30/12/2026: slides do celular passando sozinhos
 

@@ -88,6 +88,13 @@
     fila[ja ? "unshift" : "push"](o);
     anda();
   }
+  function larga() { // a lista mudou: quem saiu da tela sai da fila, para os da especialidade escolhida virem logo
+    fila = fila.filter(function (o) {
+      if (A.atual() === "medico" && (ficha.os || []).indexOf(o) >= 0) return true;
+      delete vagas[chaveDe(o)];
+      return false;
+    });
+  }
   function anda() {
     if (buscando >= 2 || !fila.length) return;
     var o = fila.shift(), k = chaveDe(o);
@@ -227,6 +234,7 @@
   }
   function desenha() {
     if (!PC.matches || !lm) return;
+    larga();
     var e = filtro.esp && A.especialidade(filtro.esp), v = achados(), corta = v.slice(0, quantos), filtrado = filtro.cidade || filtro.dias || filtro.crianca;
     $("[data-lm-titulo]").textContent = e ? e.nome : "Médicos e horários";
     $("[data-lm-texto]").textContent = e ? e.texto : "";
