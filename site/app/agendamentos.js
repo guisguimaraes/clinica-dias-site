@@ -19,6 +19,7 @@
   var ROTAS = {
     ipatinga: "https://www.google.com/maps/dir/?api=1&destination=Avenida%20Brasil%2C%20700%20-%20Igua%C3%A7u%2C%20Ipatinga%20-%20MG",
     timoteo: "https://www.google.com/maps/dir/?api=1&destination=Rua%20Cento%20e%20Vinte%20e%20Oito%2C%2014%20-%20Santa%20Maria%2C%20Tim%C3%B3teo%20-%20MG",
+    portaria2: "https://www.google.com/maps/dir/?api=1&destination=-19.5428745%2C-42.6299178", // na frente da escada da Avenida Treze
   };
   // o que o servidor faz de verdade, na ordem, e até que segundo cada parte costuma levar
   var PASSOS = [[0, "Cadastro conferido"], [9, "Procurando na agenda"], [14, "Conferindo as unidades"], [Infinity, "Colocando em ordem"]];
@@ -67,7 +68,7 @@
   }).catch(function () {});
   function unidade(a) { return (window.cdUnidades || {})[a.unidade_id] || unidades[a.unidade_id] || { nome: a.unidade, endereco: "" }; }
   function rota(nome) {
-    var onde = /ipatinga/i.test(nome) ? ROTAS.ipatinga : /tim[oó]teo/i.test(nome) ? ROTAS.timoteo : "";
+    var onde = /ipatinga/i.test(nome) ? ROTAS.ipatinga : /portaria (2|ii)$/i.test(nome) ? ROTAS.portaria2 : /tim[oó]teo/i.test(nome) ? ROTAS.timoteo : "";
     return onde && '<a class="onde-ir" href="' + onde + '"' + FORA + ">" + ico("rota") + 'Como chegar<span class="so-leitor"> (abre o mapa)</span></a>';
   }
 

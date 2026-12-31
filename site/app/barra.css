@@ -1,5 +1,5 @@
-/* Clínica Dias no celular com cara de app: medidas, barra de baixo, janela de agendar e aviso de cookies, em todas as
-   páginas do celular (site/app/). Só é baixado no celular (quem escolhe é o .htaccess): nada daqui vale no computador.
+/* Clínica Dias com cara de app: medidas, barra de baixo, janela de agendar e aviso de cookies, em todas as páginas de
+   site/app/. É a base de todo aparelho; no tablet e no computador o computador.css entra por cima.
    As telas do início ficam no app.css e as páginas de dentro no paginas.css. Ao mudar, aumente o ?v em todas elas. */
 :root {
   --fundo: #F3F5F7;
@@ -16,6 +16,8 @@
   --alto: env(safe-area-inset-top, 0px);      /* hora e bateria */
   --base: env(safe-area-inset-bottom, 0px);   /* a barrinha do iPhone */
 }
+/* só no computador: quem mostra é o computador.css. A conta é o contrário exato da que está no media dele e no PC do app.js */
+@media not all and (min-width: 740px), (max-height: 499.98px) and (hover: none), (max-height: 499.98px) and (pointer: coarse), (max-height: 499.98px) and (pointer: none) { .so-pc { display: none !important; } }
 .i { display: block; flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* bolas: o botão redondo que se repete */

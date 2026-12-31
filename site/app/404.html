@@ -25,16 +25,19 @@
   <link rel="preload" href="/img/fachada-recepcao1.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/agenda.css?v=4">
-  <link rel="stylesheet" href="/app/barra.css?v=4">
-  <link rel="stylesheet" href="/app/app.css?v=4">
+  <link rel="stylesheet" href="/app/barra.css?v=5">
+  <link rel="stylesheet" href="/app/app.css?v=5">
   <link rel="stylesheet" href="/app/paginas.css?v=3">
-  <script src="/js/agenda.js?v=11" defer></script>
+  <script src="/js/agenda.js?v=12" defer></script>
   <script src="/js/clarity.js?v=2" defer></script>
   <script src="/app/paginas.js?v=1" defer></script>
+  <link rel="stylesheet" href="/app/computador.css?v=1" media="(min-width: 740px) and (min-height: 500px), (min-width: 740px) and (hover: hover) and (pointer: fine)">
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-medico" viewBox="0 0 24 24"><path d="M6.200 3.200H4.900a1.400 1.400 0 0 0-1.400 1.400v4.100a5 5 0 0 0 10 0V4.600a1.400 1.400 0 0 0-1.400-1.400h-1.300"/><path d="M8.500 13.700v1.900a5 5 0 0 0 10 0v-2.500" fill="none"/><circle cx="18.500" cy="10.800" r="2.300"/></symbol>
+  <symbol id="i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8.200" r="4.400"/><path d="M4.500 20.500a7.600 7.600 0 0 1 15 0"/></symbol>
   <symbol id="i-agenda" viewBox="0 0 24 24"><path d="M8 2.800v3.400M16 2.800v3.400M3.500 9.800h17M20.500 12.500V6.600a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2v12.200a2 2 0 0 0 2 2h7"/><path d="M18.500 15.500v6M15.500 18.500h6"/></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.4l8.500 7.200V19a1.800 1.800 0 0 1-1.800 1.800H5.300A1.800 1.800 0 0 1 3.500 19z"/><path d="M9.200 15.300c.8.7 1.700 1 2.800 1s2-.3 2.800-1"/></symbol>
   <symbol id="i-exame" viewBox="0 0 24 24"><path d="M14.500 2.800H6.400a1.900 1.900 0 0 0-1.900 1.900v14.600a1.900 1.900 0 0 0 1.900 1.900h11.200a1.900 1.900 0 0 0 1.900-1.900V7.800z"/><path d="M14.200 2.800v3.400a1.900 1.900 0 0 0 1.900 1.900h3.400M8 14.600h2l1.500-3.100 2 5.200 1.300-2.100H16"/></symbol>
@@ -54,14 +57,27 @@
     </div>
   </div>
 </main>
+<footer class="rodape-pc so-pc">
+  <div class="rp-colunas">
+    <img src="/img/logo-branco.svg" alt="Clínica Dias, medicina especializada" width="268" height="100" loading="lazy">
+    <div><h2>Timóteo</h2><p>Rua Cento e Vinte e Oito, 14<br>Santa Maria<br>Segunda a sexta, das 8h às 18h</p><p class="rp-links"><a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20falar%20com%20a%20unidade%20de%20Tim%C3%B3teo." target="_blank" rel="noopener">WhatsApp</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua%20Cento%20e%20Vinte%20e%20Oito%2C%2014%20-%20Santa%20Maria%2C%20Tim%C3%B3teo%20-%20MG" target="_blank" rel="noopener">Traçar rota</a></p></div>
+    <div><h2>Ipatinga</h2><p>Avenida Brasil, 700<br>Iguaçu<br>Das 8h às 18h</p><p class="rp-links"><a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20falar%20com%20a%20unidade%20de%20Ipatinga." target="_blank" rel="noopener">WhatsApp</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Avenida%20Brasil%2C%20700%20-%20Igua%C3%A7u%2C%20Ipatinga%20-%20MG" target="_blank" rel="noopener">Traçar rota</a></p></div>
+    <nav class="rp-paginas" aria-label="Páginas do site"><a href="/a-clinica.html">A clínica</a><a href="/atendimento.html">Atendimento</a><a href="/exames.html">Exames</a><a href="/agendamentos.html">Agendamentos</a><a href="/passeio/">Passeio em 3D</a><a href="/privacidade.html">Privacidade</a><a href="https://cod.clinicadias.com/" target="_blank" rel="noopener">Site do COD</a></nav>
+  </div>
+  <div class="rp-base"><p>Em caso de emergência, ligue <a href="tel:192">192 (SAMU)</a>. Nossos canais não atendem emergências.</p><p>© 2026 Clínica Dias</p></div>
+</footer>
+
+
 
 <nav class="barra" aria-label="Menu principal">
   <span class="barra-forma" aria-hidden="true"><svg width="140"><path d="M0 0H12.800A24 24 0 0 1 34.940 14.710A38 38 0 0 0 105.060 14.710A24 24 0 0 1 127.200 0H140V300H0Z"/></svg></span>
   <a href="/"><svg class="i"><use href="#i-casa"/></svg><span class="b-t">Início</span></a>
-  <a href="/#especialidades"><svg class="i"><use href="#i-lupa"/></svg><span class="b-t">Buscar</span></a>
+  <a href="/#especialidades"><svg class="i so-cel"><use href="#i-lupa"/></svg><svg class="i so-pc"><use href="#i-medico"/></svg><span class="b-t so-cel">Buscar</span><span class="b-t so-pc">Médicos</span></a>
   <a class="b-agendar" href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20agendar." data-agenda><span class="b-bola"><svg class="i"><use href="#i-agenda"/></svg></span><span class="b-t">Agendar</span></a>
   <a href="/exames.html"><svg class="i"><use href="#i-exame"/></svg><span class="b-t">Exames</span></a>
   <a href="/#mais"><svg class="i"><use href="#i-mais"/></svg><span class="b-t">Mais</span></a>
+  <a class="barra-logo so-pc" href="/" aria-label="Clínica Dias, ir para o início"><img src="/img/logo.svg" alt="" width="268" height="100" loading="lazy"></a>
+  <div class="barra-lado so-pc"><a class="bola" href="/agendamentos.html" aria-label="Meus agendamentos" title="Meus agendamentos"><svg class="i" aria-hidden="true"><use href="#i-pessoa"/></svg></a><a class="bola zap" href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias." target="_blank" rel="noopener" aria-label="Chamar a clínica no WhatsApp" title="WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></a></div>
 </nav>
 
 </body>

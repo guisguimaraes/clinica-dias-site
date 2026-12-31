@@ -1,7 +1,7 @@
 <!doctype html>
-<!-- Clínica Dias no celular, com cara de app. O .htaccess entrega este arquivo em / e em /exames.html para quem abre no
-     celular; o computador e o tablet recebem o index.html e o exames.html da raiz. As páginas de dentro (A clínica,
-     Atendimento, Privacidade, Meus agendamentos e 404) também têm a versão de celular aqui em app/, com o paginas.css. -->
+<!-- Clínica Dias, com cara de app no celular, no tablet e no computador. O .htaccess entrega este arquivo em / e em
+     /exames.html. As páginas de dentro (A clínica, Atendimento, Privacidade, Meus agendamentos e 404) também ficam aqui em
+     app/, com o paginas.css. O que muda na tela grande está no computador.css e, na parte dos médicos, no medicos.css. -->
 <html lang="pt-BR" class="app" data-agenda-api="https://agenda.clinicadias.com/api/">
 <head>
   <meta charset="utf-8">
@@ -31,7 +31,7 @@
     // qual tela abre: a do endereço (/exames.html) ou a do # (links das outras páginas e do site no computador). As páginas
     // dos slides (p2 e p3) não mudam o endereço: ficam só no histórico, e o voltar do celular funciona
     window.cdTela = function () {
-      if (history.state && /^p[23]$/.test(history.state.tela)) return history.state.tela;
+      if (history.state && /^(p[23]|medico)$/.test(history.state.tela)) return history.state.tela;
       var h = { __proto__: null, especialidades: 'buscar', medicos: 'buscar', mais: 'mais', unidades: 'mais', 'como-chegar': 'mais', convenios: 'inicio', cardfacil: 'inicio' }[location.hash.slice(1)];
       return h || (/\/exames\.html$/.test(location.pathname) ? 'exames' : 'inicio');
     };
@@ -58,16 +58,23 @@
   <link rel="preconnect" href="https://agenda.clinicadias.com" crossorigin>
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/agenda.css?v=4">
-  <link rel="stylesheet" href="/app/barra.css?v=4">
-  <link rel="stylesheet" href="/app/app.css?v=4">
-  <script src="/js/agenda.js?v=11" defer></script>
+  <link rel="stylesheet" href="/app/barra.css?v=5">
+  <link rel="stylesheet" href="/app/app.css?v=5">
+  <script src="/js/agenda.js?v=12" defer></script>
   <script src="/js/clarity.js?v=2" defer></script>
   <script src="/app/dados.js?v=4" defer></script>
-  <script src="/app/app.js?v=6" defer></script>
+  <script src="/app/app.js?v=7" defer></script>
+  <script src="/app/medicos.js?v=1" defer></script>
+  <link rel="stylesheet" href="/app/computador.css?v=1" media="(min-width: 740px) and (min-height: 500px), (min-width: 740px) and (hover: hover) and (pointer: fine)">
+  <link rel="stylesheet" href="/app/medicos.css?v=1" media="(min-width: 740px) and (min-height: 500px), (min-width: 740px) and (hover: hover) and (pointer: fine)">
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21.300s-7-6.200-7-11.500a7 7 0 0 1 14 0c0 5.300-7 11.500-7 11.500z"/><circle cx="12" cy="9.800" r="2.600"/></symbol>
+  <symbol id="i-medico" viewBox="0 0 24 24"><path d="M6.200 3.200H4.900a1.400 1.400 0 0 0-1.400 1.400v4.100a5 5 0 0 0 10 0V4.600a1.400 1.400 0 0 0-1.400-1.400h-1.300"/><path d="M8.500 13.700v1.900a5 5 0 0 0 10 0v-2.500" fill="none"/><circle cx="18.500" cy="10.800" r="2.300"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.200l3.300 2"/></symbol>
+  <symbol id="i-certo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.300 12.300 2.600 2.600 5-5.400"/></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.4l8.500 7.200V19a1.800 1.800 0 0 1-1.800 1.800H5.300A1.800 1.800 0 0 1 3.500 19z"/><path d="M9.200 15.300c.8.7 1.700 1 2.800 1s2-.3 2.800-1"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.800" cy="10.800" r="6.800"/><path d="m20.500 20.500-4.800-4.800"/></symbol>
   <symbol id="i-agenda" viewBox="0 0 24 24"><path d="M8 2.800v3.400M16 2.800v3.400M3.500 9.800h17M20.500 12.500V6.600a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2v12.200a2 2 0 0 0 2 2h7"/><path d="M18.500 15.500v6M15.500 18.500h6"/></symbol>
@@ -121,8 +128,12 @@
           <span class="banner-botao">Conhecer</span>
         </button></li>
       </ul>
+      <button class="bola bola-cartao slide-seta so-pc" type="button" data-passa="-1" aria-label="Slide anterior"><svg class="i" aria-hidden="true"><use href="#i-dir"/></svg></button>
+      <button class="bola bola-cartao slide-seta so-pc" type="button" data-passa="1" aria-label="Próximo slide"><svg class="i" aria-hidden="true"><use href="#i-dir"/></svg></button>
       <p class="bolinhas" data-bolinhas aria-hidden="true"><i class="ativa"></i><i></i><i></i></p>
     </div>
+
+    <div class="so-pc" data-procura-inicio data-clarity-mask="true"></div>
 
     <div class="linha-titulo"><h2>Convênios</h2><button type="button" class="ver" data-folha="convenios">Ver todos</button></div>
     <ul class="fila" data-marcas></ul>
@@ -136,14 +147,51 @@
     <a class="cartao-cf" href="https://wa.me/553139091000?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20saber%20mais%20sobre%20o%20CardF%C3%A1cil." target="_blank" rel="noopener">
       <img src="/img/convenios/cardfacil.svg" alt="CardFácil" width="120" height="40">
       <span>Consultas a&nbsp;partir de <strong>R$&nbsp;40</strong>, conforme o&nbsp;plano</span>
+      <ul class="cf-mais so-pc"><li><b><small>até</small> 70%</b>em exames</li><li><b>Zero</b>carência</li><li><b><small>até</small> 6</b>dependentes</li></ul>
+      <span class="cf-quero so-pc">Quero o CardFácil</span>
       <svg class="i i-dir"><use href="#i-dir"/></svg>
     </a>
+    <p class="cf-nota so-pc">Valores e condições informados pelo CardFácil e sujeitos ao plano escolhido.</p>
+    <!-- só no computador: as mesmas avaliações do Google que já estavam no site -->
+    <section class="avaliacoes so-pc" aria-labelledby="t-av">
+      <div class="linha-titulo"><h2 id="t-av">Avaliações</h2><a class="ver" href="https://www.google.com/maps/place/Cl%C3%ADnica+Dias+-+Tim%C3%B3teo/data=!4m2!3m1!1s0x0:0x3a9d6b5a78d2d148" target="_blank" rel="noopener">Ver no Google</a></div>
+      <ul>
+        <li><p>Gostei muito do atendimento, desde a recepção até a saída pós-atendimento. Local bem limpo, climatizado e uma equipe muito competente. Não deixou em nada a desejar. Pessoal muito atencioso e cordial. Nota 10!</p><footer><i aria-hidden="true">W</i><strong>Wellington S.</strong><span role="img" aria-label="5 de 5 estrelas">★★★★★</span></footer></li>
+        <li><p>Clínica excelente, profissionais altamente qualificados e dedicados. O atendimento médico é impecável, passam muita segurança, empatia e clareza durante toda a consulta. Super recomendo!</p><footer><i aria-hidden="true">F</i><strong>Fernanda M.</strong><span role="img" aria-label="5 de 5 estrelas">★★★★★</span></footer></li>
+        <li><p>Ótima estrutura física e um ambiente muito organizado. Fui muito bem acolhida pelas recepcionistas e o tempo de espera foi bem tranquilo. Ter várias especialidades e exames no mesmo lugar facilita demais a nossa vida.</p><footer><i aria-hidden="true">C</i><strong>Camila R.</strong><span role="img" aria-label="5 de 5 estrelas">★★★★★</span></footer></li>
+        <li><p>Sempre levo meus pais idosos para consultar lá e o tratamento com eles é sempre muito humanizado, respeitoso e paciente. Ambiente limpo, confortável e profissionais nota 10. Recomendo de olhos fechados.</p><footer><i aria-hidden="true">S</i><strong>Sônia L.</strong><span role="img" aria-label="5 de 5 estrelas">★★★★★</span></footer></li>
+      </ul>
+    </section>
     <p class="emergencia">Em caso de emergência, ligue <a href="tel:192">192 (SAMU)</a>.</p>
   </section>
 
   <!-- BUSCAR -->
   <section class="tela" id="tela-buscar" aria-labelledby="t-buscar" data-clarity-mask="true">
-    <h1 class="titulo" id="t-buscar">Buscar</h1>
+    <h1 class="titulo so-cel" id="t-buscar">Buscar</h1>
+    <div class="lm-cabeca so-pc"><h1 class="titulo" data-lm-titulo>Médicos e horários</h1><p data-lm-texto></p></div>
+    <div class="so-pc" data-procura-lista>
+      <div class="procura" data-procura>
+        <div class="procura-campo" data-lugar-form></div>
+        <label class="procura-onde"><svg class="i" aria-hidden="true"><use href="#i-pino"/></svg><span class="so-leitor">Unidade</span><select data-onde><option value="">Todas as unidades</option><option>Timóteo</option><option>Ipatinga</option></select><svg class="i" aria-hidden="true"><use href="#i-baixo"/></svg></label>
+        <button type="button" class="procura-vai" data-vai>Buscar</button>
+        <div class="procura-lista" data-sugere hidden></div>
+      </div>
+    </div>
+    <div class="so-pc" data-lm-faixa></div>
+    <div class="lm-filtros so-pc">
+      <p class="lm-conta" data-lm-conta aria-live="polite"></p>
+      <div class="chips">
+      <span data-chip-esp></span>
+      <label class="chip chip-quando"><svg class="i" aria-hidden="true"><use href="#i-agenda"/></svg><span class="so-leitor">Datas</span><select data-quando><option value="0">Qualquer data</option><option value="7">Próximos 7 dias</option><option value="15">Próximos 15 dias</option></select><svg class="i" aria-hidden="true"><use href="#i-baixo"/></svg></label>
+      <button type="button" class="chip" data-crianca aria-pressed="false">Atende crianças</button>
+      <button type="button" class="chip chip-planos" data-folha="convenios">Convênios aceitos</button>
+      <button type="button" class="chip chip-mapa" data-mapa-g><svg class="i" aria-hidden="true"><use href="#i-pino"/></svg>Ver no mapa</button>
+      </div>
+    </div>
+    <div class="lm so-pc">
+      <div class="lm-lista"><ul data-lm></ul><button type="button" class="lm-mais" data-lm-mais hidden>Ver mais médicos</button></div>
+      <aside class="lm-lado" data-mapa-lugar aria-label="Mapa das unidades"><div class="mapa" data-mapa><div class="mapa-tela" data-mapa-tela></div><button type="button" class="mapa-g-botao" data-mapa-g><span>Ampliar mapa</span><span>Fechar mapa</span></button></div></aside>
+    </div>
     <form class="busca" role="search" data-form>
       <svg class="i"><use href="#i-lupa"/></svg>
       <label class="so-leitor" for="q">Buscar especialidade, médico ou sintoma</label>
@@ -158,6 +206,9 @@
     <div data-ajuda></div>
   </section>
 
+  <!-- MÉDICO: a página de cada um, só no computador. No celular é a tela cheia lá do fim (#capa) -->
+  <section class="tela" id="tela-medico" data-clarity-mask="true" aria-labelledby="fm-t"><div data-ficha></div></section>
+
   <!-- EXAMES: é a tela de /exames.html -->
   <section class="tela tela-capa" id="tela-exames" aria-labelledby="t-exames">
     <div class="capa-topo">
@@ -166,7 +217,7 @@
         <h1 id="t-exames">Resultado de exames</h1>
         <p class="meta"><span>Veja</span><span>Baixe</span><span>Imprima</span></p>
         <div class="pulso">
-          <span class="batida" aria-hidden="true"><svg viewBox="0 0 390 80" preserveAspectRatio="xMidYMid slice"><path d="M-10 40H40l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H262l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H400"/></svg><i class="luz"><svg viewBox="0 0 390 80" preserveAspectRatio="xMidYMid slice"><path d="M-10 40H40l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H262l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H400"/></svg></i></span>
+          <span class="batida" aria-hidden="true"><svg viewBox="0 0 390 80" preserveAspectRatio="xMidYMid slice"><path d="M-10 40H40l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H262l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H400"/></svg><i class="luz"><svg viewBox="0 0 390 80" preserveAspectRatio="xMidYMid slice"><path d="M-10 40H40l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H262l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H400"/></svg></i><span class="batida-pc so-pc"><svg viewBox="0 0 3108 80"><path d="M0 40H40l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H262l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H484l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H706l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H928l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1150l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1372l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1594l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1816l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2038l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2260l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2482l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2704l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2926l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H3108"/></svg><i class="luz-pc"><svg viewBox="0 0 3108 80"><path d="M0 40H40l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H262l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H484l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H706l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H928l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1150l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1372l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1594l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H1816l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2038l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2260l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2482l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2704l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H2926l6-7 7 7h9l5 9 9-38 10 48 7-19h10l7-8 8 8H3108"/></svg></i></span></span>
           <a class="play" href="https://core.feegow.com/patient-interface/vy2m/login" target="_blank" rel="noopener"><span class="play-bola"><i class="eco"></i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="seta" d="M12 4v11M7.500 10.800 12 15.300l4.500-4.500"/><path d="M5 19.500h14"/></svg></span>Abrir meu resultado<span class="so-leitor"> (abre em nova aba)</span></a>
         </div>
         <button type="button" class="desce" data-desce>Como entrar<svg class="i"><use href="#i-baixo"/></svg></button>
@@ -175,9 +226,9 @@
     <div class="capa-corpo">
       <h2>Como entrar no portal</h2>
       <ol class="entrar">
-        <li><strong>Abra o portal</strong><span>Toque em “Abrir meu resultado”.</span></li>
-        <li><strong>Entre com o seu acesso</strong><span>Digite o CPF e a senha. Se for a primeira vez, toque em “Primeiro acesso”.</span></li>
-        <li><strong>Veja, baixe ou imprima</strong><span>Salve no celular ou imprima para levar na consulta de retorno.</span></li>
+        <li><strong>Abra o portal</strong><span>Use o botão “Abrir meu resultado”.</span></li>
+        <li><strong>Entre com o seu acesso</strong><span>Digite o CPF e a senha. Se for a primeira vez, escolha “Primeiro acesso”.</span></li>
+        <li><strong>Veja, baixe ou imprima</strong><span>Salve o arquivo ou imprima para levar na consulta de retorno.</span></li>
       </ol>
       <a class="abrir" href="https://core.feegow.com/patient-interface/vy2m/login" target="_blank" rel="noopener">Abrir meu resultado<span class="so-leitor"> (abre em nova aba)</span></a>
       <a class="linha-cartao" href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias." target="_blank" rel="noopener"><span class="bola zap"><svg class="i"><use href="#i-zap"/></svg></span><span>Não conseguiu entrar?<strong>Chame no WhatsApp</strong></span></a>
@@ -254,16 +305,31 @@
   </section>
 </main>
 
+<footer class="rodape-pc so-pc">
+  <div class="rp-colunas">
+    <img src="/img/logo-branco.svg" alt="Clínica Dias, medicina especializada" width="268" height="100" loading="lazy">
+    <div><h2>Timóteo</h2><p>Rua Cento e Vinte e Oito, 14<br>Santa Maria<br>Segunda a sexta, das 8h às 18h</p><p class="rp-links"><a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20falar%20com%20a%20unidade%20de%20Tim%C3%B3teo." target="_blank" rel="noopener">WhatsApp</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua%20Cento%20e%20Vinte%20e%20Oito%2C%2014%20-%20Santa%20Maria%2C%20Tim%C3%B3teo%20-%20MG" target="_blank" rel="noopener">Traçar rota</a></p></div>
+    <div><h2>Ipatinga</h2><p>Avenida Brasil, 700<br>Iguaçu<br>Das 8h às 18h</p><p class="rp-links"><a href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20falar%20com%20a%20unidade%20de%20Ipatinga." target="_blank" rel="noopener">WhatsApp</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Avenida%20Brasil%2C%20700%20-%20Igua%C3%A7u%2C%20Ipatinga%20-%20MG" target="_blank" rel="noopener">Traçar rota</a></p></div>
+    <nav class="rp-paginas" aria-label="Páginas do site"><a href="/a-clinica.html">A clínica</a><a href="/atendimento.html">Atendimento</a><a href="/exames.html">Exames</a><a href="/agendamentos.html">Agendamentos</a><a href="/passeio/">Passeio em 3D</a><a href="/privacidade.html">Privacidade</a><a href="https://cod.clinicadias.com/" target="_blank" rel="noopener">Site do COD</a></nav>
+  </div>
+  <div class="rp-base"><p>Em caso de emergência, ligue <a href="tel:192">192 (SAMU)</a>. Nossos canais não atendem emergências.</p><p>© 2026 Clínica Dias</p></div>
+</footer>
+
 <nav class="barra" aria-label="Menu principal">
   <span class="barra-forma" aria-hidden="true"><svg width="140"><path d="M0 0H12.800A24 24 0 0 1 34.940 14.710A38 38 0 0 0 105.060 14.710A24 24 0 0 1 127.200 0H140V300H0Z"/></svg></span>
   <a href="/" data-ir="inicio"><svg class="i"><use href="#i-casa"/></svg><span class="b-t">Início</span></a>
-  <a href="/#especialidades" data-ir="buscar"><svg class="i"><use href="#i-lupa"/></svg><span class="b-t">Buscar</span></a>
+  <a href="/#especialidades" data-ir="buscar"><svg class="i so-cel"><use href="#i-lupa"/></svg><svg class="i so-pc"><use href="#i-medico"/></svg><span class="b-t so-cel">Buscar</span><span class="b-t so-pc">Médicos</span></a>
   <a class="b-agendar" href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias%20e%20quero%20agendar." data-agenda><span class="b-bola"><svg class="i"><use href="#i-agenda"/></svg></span><span class="b-t">Agendar</span></a>
   <a href="/exames.html" data-ir="exames"><svg class="i"><use href="#i-exame"/></svg><span class="b-t">Exames</span></a>
   <a href="/#mais" data-ir="mais"><svg class="i"><use href="#i-mais"/></svg><span class="b-t">Mais</span></a>
+  <a class="barra-logo so-pc" href="/" data-ir="inicio" aria-label="Clínica Dias, ir para o início"><img src="/img/logo.svg" alt="" width="268" height="100" loading="lazy"></a>
+  <div class="barra-lado so-pc"><a class="bola" href="/agendamentos.html" aria-label="Meus agendamentos" title="Meus agendamentos"><svg class="i" aria-hidden="true"><use href="#i-pessoa"/></svg></a><a class="bola zap" href="https://wa.me/553138496156?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20Dias." target="_blank" rel="noopener" aria-label="Chamar a clínica no WhatsApp" title="WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></a></div>
 </nav>
   <!-- marca o botão da tela aberta já aqui: na internet lenta o app.js demora a chegar -->
-  <script>document.querySelector('.barra [data-ir=' + document.documentElement.dataset.tela.replace(/^p\d/, 'inicio') + ']').setAttribute('aria-current', 'page')</script>
+  <script>document.querySelector('.barra [data-ir=' + document.documentElement.dataset.tela.replace(/^p\d/, 'inicio').replace('medico', 'buscar') + ']').setAttribute('aria-current', 'page')</script>
+
+<!-- mapa ampliado, só no computador -->
+<div class="mapa-janela" data-mapa-janela role="dialog" aria-modal="true" aria-label="Mapa das unidades" hidden><div data-mapa-dentro></div></div>
 
 <!-- tela cheia de médico e de unidade -->
 <div class="capa" id="capa" data-clarity-mask="true" role="dialog" aria-modal="true" aria-labelledby="capa-t" hidden>

@@ -3,11 +3,11 @@
 ## Pastas
 
 - `site/`: é o que sobe para a VPS. O conteúdo dela vai na raiz do domínio.
-  - `index.html`, `a-clinica.html`, `atendimento.html`, `exames.html`, `privacidade.html`: as páginas.
-  - `css/site.css`: o estilo de todas as páginas.
+  - `app/`: **é o site, em todo aparelho**. O `.htaccess` entrega estas páginas, e o endereço não muda. `index.html` é a página inicial, a de médicos e a de exames; `agendamentos.html`, `a-clinica.html`, `atendimento.html`, `privacidade.html` e `404.html` são as outras. `dados.js` tem os textos do início. A base é o celular; na tela grande entram por cima o `computador.css` e, na lista e na página dos médicos, o `medicos.css` e o `medicos.js`.
+  - `index.html`, `a-clinica.html`, `atendimento.html`, `exames.html`, `privacidade.html`: as páginas antigas do computador. Desde 31/12/2026 ninguém chega nelas: ficam de reserva, e o `.htaccess` diz como voltar. **Mudou horário, convênio ou política em `app/`, mude também aqui** e rode `python3 ferramentas/confere-celular.py`.
+  - `css/site.css`: o estilo das páginas de reserva (o `app/` só usa as cores e a fonte). `css/agenda.css`: a janela de agendar.
   - `js/`: `site.js` (menu, especialidades, avaliações, fotos e mapa), `anima.js` (animações), `a-clinica.js` e `vendor/` (GSAP).
   - `img/` e `fonts/`: imagens e a fonte Jost.
-  - `app/`: a versão de celular, com cara de app. Quem escolhe é o `.htaccess`, e o endereço não muda. `index.html` é a página inicial e a de exames; `agendamentos.html`, `a-clinica.html`, `atendimento.html`, `privacidade.html` e `404.html` são as outras. `dados.js` tem os textos do início. Computador e tablet não usam nada daqui. **Mudou um texto numa página da raiz (horário, convênio, política), mude também na de `app/`** e rode `python3 ferramentas/confere-celular.py`.
   - `passeio/`: o passeio 3D (`modelos/` é gerado pelo Blender, não mexer à mão).
   - `_previa/`: páginas de teste (ideias e links da bio). **Não sobe para a VPS.**
 - `blender/`: gera o modelo 3D e as maquetes a partir de `site/passeio/planta.js`.
@@ -17,7 +17,7 @@
   - `dados/`: o `planta.json`, gerado do `planta.js`.
   - `texturas/`: as texturas e as placas.
   - `logs/` e `temp/`: arquivos gerados, fora do git.
-- `ferramentas/confere-celular.py`: diz se a política é igual nas duas versões, se os arquivos têm o mesmo `?v` em todas as páginas e se a barra de baixo é igual em todas.
+- `ferramentas/confere-celular.py`: diz se a política é igual no site e nas páginas de reserva, se os arquivos têm o mesmo `?v` em todas as páginas e se a barra de baixo é igual em todas.
 - `ferramentas/mapa/`: gera `site/img/mapa-vale-do-aco.webp`, o desenho que aparece enquanto o mapa do "Como chegar" carrega (ou se o navegador não tiver WebGL). O mapa de verdade é o MapLibre (`site/js/vendor/maplibre/`, copiado do pacote `maplibre-gl`) com o estilo gratuito do OpenFreeMap. Para refazer: `python -I baixa_tiles.py <pasta>` e depois `python -I desenha.py <pasta> saida.webp saida.json`. O JSON traz a posição dos pinos.
 - `imersao-flow/`: fotos reais da clínica (f01–f52) e o material do vídeo. Fica só no PC.
 - `arquivo/`: o que não é mais usado: o site antigo, os modelos de site, a proposta e as versões anteriores.

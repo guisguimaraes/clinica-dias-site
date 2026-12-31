@@ -380,7 +380,23 @@
     }
     return null;
   }
+  /* v: o horário tocado na lista de médicos do computador (app/medicos.js). Vai direto para o pagamento, e o Voltar
+     mostra os outros horários do mesmo médico. Se a vaga já saiu, a agenda avisa na hora de marcar, como sempre */
+  function aplicarVaga(v) {
+    var m = null, e = DATA.especialidades.filter(function (x) {
+      return x.medicos.some(function (y) { if (y.id === v.medico && y.eid === v.especialidade) m = y; return m; });
+    })[0];
+    if (!e || m.unidades.indexOf(v.unidade) < 0) return;
+    escolherEsp(e);
+    escolherMedico(m);
+    escolherUnidade(v.unidade);
+    S.slots = v.horarios;
+    S.dia = v.data;
+    S.slot = v.horarios.filter(function (h) { return h.data === v.data && h.horario === v.horario; })[0] || null;
+    if (S.slot) S.step = PAG;
+  }
   function aplicarPedido(p) {
+    if (p && p.vaga) return aplicarVaga(p.vaga);
     if (!p || (!p.especialidade && !p.medico)) return;
     var ehEle = function (m) { return slug(m.nome) === p.medico; };
     var e = espPorNome(p.especialidade);
@@ -440,7 +456,9 @@
 
   /* ------------------------------------------------------------ abrir e fechar */
 
-  function open(trigger) {
+  window.cdAgendar = function (trigger, vaga) { open(trigger, vaga); };
+  window.cdJuntar = JUNTAR;
+  function open(trigger, vaga) {
     window.cdAgendou = true; // se o clarity.js ainda não chegou, ele lê isto e nem começa a gravar
     if (window.cdClarity) window.cdClarity.parar(); // a gravação do Clarity nunca vê o agendamento
     lastTrigger = trigger;
@@ -448,6 +466,7 @@
     pedidoInicial = {
       especialidade: trigger && trigger.getAttribute("data-especialidade"),
       medico: trigger && trigger.getAttribute("data-agenda-medico"),
+      vaga: vaga,
     };
     modal.hidden = false;
     root.style.overflow = "hidden";
@@ -553,6 +572,12 @@
     seguirBtn.disabled = !ok;
   }
 
+  /* valor zerado na agenda quer dizer "não cadastrado", nunca "de graça": aí quem informa é a recepção */
+  function valorDe(pr, forma) {
+    var x = pr && pr.particular && pr.particular[forma];
+    return x && x.centavos !== 0 && x.valor || "";
+  }
+
   /* resumo de uma linha, para o celular (onde a ficha lateral não aparece) */
   function resumoCurto() {
     var p = [];
@@ -567,7 +592,7 @@
     if (S.pag === "convenio") return { titulo: "Convênio" + (S.convenio ? " " + S.convenio.nome : ""), valor: "Pelo plano" };
     var pr = PRECOS[chavePreco()];
     var forma = S.pag === "cartao" ? "cartao" : "dinheiro_pix";
-    var valor = pr && pr.particular && pr.particular[forma] ? pr.particular[forma].valor : "";
+    var valor = valorDe(pr, forma);
     return { titulo: "Particular · " + (forma === "cartao" ? "cartão" : "dinheiro ou PIX"), valor: valor };
   }
 
@@ -831,8 +856,8 @@
     var conv = CONV[chaveConv()];
     function preco(forma) {
       if (pr === "carregando" || !pr) return '<span class="ag-preco ag-preco--carregando" aria-label="carregando o valor"></span>';
-      if (pr === "erro" || !pr.particular || !pr.particular[forma]) return '<span class="ag-preco ag-preco--na">valor na recepção</span>';
-      return '<span class="ag-preco">' + esc(pr.particular[forma].valor) + "</span>";
+      if (!valorDe(pr, forma)) return '<span class="ag-preco ag-preco--na">valor na recepção</span>';
+      return '<span class="ag-preco">' + esc(valorDe(pr, forma)) + "</span>";
     }
     function opcao(valor, nome, detalhe, direita) {
       var on = S.pag === valor;

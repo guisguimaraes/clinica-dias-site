@@ -13,6 +13,8 @@
   var D = window.DADOS;
   var raiz = document.documentElement;
   var QUIETO = matchMedia("(prefers-reduced-motion: reduce)");
+  var PC = matchMedia("(min-width: 740px) and (min-height: 500px), (min-width: 740px) and (hover: hover) and (pointer: fine)"); // o computador usa as mesmas telas, com as listas em colunas (computador.css)
+  var LARGO = matchMedia("(min-width: 1100px)"); // três colunas nas listas; abaixo disso, duas (tablet em pé)
   var NUMERO = "(31) 3849-6156";
   // todo contato vai para o WhatsApp da clínica. "fim" completa a mensagem pronta: nunca com especialidade, médico ou exame
   function zap(fim) { return "https://wa.me/553138496156?text=" + encodeURIComponent("Olá! Vim pelo site da Clínica Dias" + (fim || ".")); }
@@ -20,10 +22,11 @@
 
   /* cada tela tem endereço. /exames.html e /#especialidades também existem no computador, então o link copiado do
      celular abre no lugar certo lá. Quem lê o endereço é o cdTela(), no <head> */
-  var ENDERECOS = { inicio: "/", buscar: "/#especialidades", exames: "/exames.html", mais: "/#mais", p2: "/", p3: "/" };
+  var ENDERECOS = { medico: "/#medicos", inicio: "/", buscar: "/#especialidades", exames: "/exames.html", mais: "/#mais", p2: "/", p3: "/" };
   var TITULOS = {
     inicio: "Clínica Dias | Medicina especializada em Timóteo - MG",
     buscar: "Especialidades e médicos | Clínica Dias",
+    medico: "Médicos | Clínica Dias", // sem o nome: o título também vai para o Clarity
     exames: "Exames e resultados | Clínica Dias",
     mais: "Mais | Clínica Dias",
   };
@@ -36,6 +39,8 @@
       zap: zap(" e quero falar com a unidade de Timóteo."),
       rota: "https://www.google.com/maps/dir/?api=1&destination=Rua%20Cento%20e%20Vinte%20e%20Oito%2C%2014%20-%20Santa%20Maria%2C%20Tim%C3%B3teo%20-%20MG",
       dentro: ["recepcao", "sala-espera", "dentro/f36", "dentro/f22"],
+      // a outra entrada, pela Avenida Treze: vai pelo ponto no mapa, na frente da escada, porque o número da porta não é certo
+      rota2: "https://www.google.com/maps/dir/?api=1&destination=-19.5428745%2C-42.6299178",
     },
     {
       nome: "Ipatinga", foto: "fachada-ipatinga", pos: "60% 50%", capa: "85% 50%",
@@ -99,11 +104,11 @@
   }
 
   // a resposta da agenda no formato daqui: um médico por pessoa, com as especialidades no nome que o site usa
+  function nomeNoSite(n) { n = n.replace(/\s*\(.*\)$/, ""); return D.apelidos[limpa(n)] || n; } // "Odontologia (geral)" -> "Odontologia"
   function daAgenda(j) {
     var lista = [], vistos = {};
     j.especialidades.forEach(function (e) {
-      var nome = e.nome.replace(/\s*\(.*\)$/, ""); // "Odontologia (geral)" -> "Odontologia"
-      nome = D.apelidos[limpa(nome)] || nome;
+      var nome = nomeNoSite(e.nome);
       e.medicos.forEach(function (m) {
         var cidades = m.unidades.filter(function (u) { return String(u) !== "1"; }) // 1 = Coronel Fabriciano, que fechou
           .map(function (u) { return j.unidades[u].nome.split(" · ")[0]; });
@@ -124,8 +129,13 @@
   function atualizaMedicos() {
     var api = raiz.getAttribute("data-agenda-api");
     if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) api = "http://127.0.0.1:3100/api/"; // igual ao agenda.js
-    if (/[?&]demo=1\b/.test(location.search) || !window.fetch) return;
+    function avisa(j) { window.cdApp.agenda = j; window.cdApp.semAgenda = !j; if (window.cdMedicos) window.cdMedicos.chegou(j); }
+    if (/[?&]demo=1\b/.test(location.search) || !window.fetch) return avisa(null);
     fetch(api + "medicos", { headers: { Accept: "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
+      recebe(j);
+      avisa(j);
+    }).catch(function () { avisa(null); /* agenda fora do ar: fica a lista do dados.js */ });
+    function recebe(j) {
       var lista = daAgenda(j);
       // resposta pela metade não apaga ninguém; lista igual não mexe na tela
       if (lista.length < D.medicos.length / 2 || assinatura(lista) === assinatura(D.medicos)) return;
@@ -137,7 +147,7 @@
       desenhaGente();
       mostra();
       mostraServicos();
-    }).catch(function () { /* agenda fora do ar: fica a lista do dados.js */ });
+    }
   }
 
   /* ------------------------------------------------------------ cartões e listas */
@@ -165,13 +175,28 @@
   function linhaItem(x, tipo, n) {
     return '<li><button type="button" class="item item-simples" data-' + tipo + '="' + n + '"><span class="item-t">' + esc(x.nome) + "<small>" + esc(x.curta) + "</small></span>" + ico("dir", "i-dir") + "</button></li>";
   }
-  // uma lista por área, com o nome dela em cima; com "so", só aquela área e sem o nome
+  // uma lista por área, com o nome dela em cima; com "so", só aquela área e sem o nome.
+  // No computador os exames ficam em três colunas que terminam juntas, e as cirurgias num cartão só
+  // (duas no tablet em pé)
+  var COLUNAS = [["Imagem", "Coração"], ["Olhos"], ["Laboratório", "Digestivo", "Cérebro e sono", "Pulmão"]];
+  var DUAS = [["Imagem", "Coração", "Cérebro e sono", "Laboratório"], ["Olhos", "Digestivo", "Pulmão"]];
   function porArea(todos, tipo, so) {
-    var areas = todos.map(function (x) { return x.area; }).filter(function (a, i, v) { return v.indexOf(a) === i && (!so || a === so); });
-    return areas.map(function (a) {
-      return (so ? "" : "<h3>" + esc(a) + "</h3>") + '<ul class="grupo">' + todos.map(function (x, n) { return x.area === a ? linhaItem(x, tipo, n) : ""; }).join("") + "</ul>";
-    }).join("");
+    var areas = todos.map(function (x) { return x.area; }).filter(function (a, i, v) { return v.indexOf(a) === i; });
+    function linhas(a) { return todos.map(function (x, n) { return !a || x.area === a ? linhaItem(x, tipo, n) : ""; }).join(""); }
+    function quantos(a) { return todos.filter(function (x) { return x.area === a; }).length; }
+    if (so) return '<ul class="grupo em-colunas" style="--col:3">' + linhas(so) + sobra(quantos(so)) + "</ul>";
+    if (!PC.matches) return areas.map(function (a) { return "<h3>" + esc(a) + '</h3><ul class="grupo">' + linhas(a) + "</ul>"; }).join("");
+    if (tipo === "cir") return '<ul class="grupo em-colunas">' + linhas() + sobra(todos.length) + "</ul>";
+    var colunas = LARGO.matches ? COLUNAS : DUAS;
+    var novas = areas.filter(function (a) { return !colunas.some(function (c) { return c.indexOf(a) >= 0; }); });
+    return '<div class="colunas">' + colunas.map(function (c, n) {
+      return '<div class="coluna">' + c.concat(n === colunas.length - 1 ? novas : []).filter(quantos).map(function (a) {
+        return '<section class="area" style="flex:' + quantos(a) + ' 0 auto"><h3>' + esc(a) + '</h3><ul class="grupo">' + linhas(a) + "</ul></section>";
+      }).join("") + "</div>";
+    }).join("") + "</div>";
   }
+  // no computador, o lugar que sobra na última linha da lista
+  function sobra(n) { return n % (LARGO.matches ? 3 : 2) ? '<li class="so-pc"><a class="item"' + link(ZAP) + '><span class="item-foto vazia item-zap">' + ico("zap") + '</span><span class="item-t">Ficou com dúvida?<small>Chame no WhatsApp</small></span></a></li>' : ""; }
   function marca(c, comNome) {
     return c[1] ? '<img src="/img/convenios/' + c[1] + '" alt="' + (comNome ? "" : esc(c[0])) + '">' : "<b>" + c[0] + "</b>";
   }
@@ -196,7 +221,8 @@
     '<li class="filme filme-largo"><a class="filme-abre" href="/passeio/"><img class="filme-foto" src="/img/dentro/f36.webp" alt="" style="object-position:0 40%" loading="lazy">' +
     '<span class="filme-play">' + ico("play") + '</span><span class="filme-t"><strong>Por dentro em 3D</strong><small>Ande pela clínica</small></span></a></li>';
   $("[data-unidades-dois]").innerHTML = UNIDADES.map(function (u, i) { return cartaoUnidade(u, i, ""); }).join("");
-  $("[data-exames]").innerHTML = porArea(D.exames, "exame");
+  function desenhaExames() { $("[data-exames]").innerHTML = porArea(D.exames, "exame"); }
+  desenhaExames();
   $("[data-p3-temas]").innerHTML = D.olhos.map(function (o, n) {
     return '<li class="filme"><button type="button" class="filme-abre" data-tema="' + n + '"><img class="filme-foto" src="/app/slides/' + o.foto + '" alt="" style="object-position:' + o.pos + '" loading="lazy">' +
       '<span class="filme-t"><strong>' + esc(o.nome) + "</strong><small>" + esc(o.curta) + "</small></span></button></li>";
@@ -208,7 +234,7 @@
   var serv = "esp";
   function mostraServicos() {
     $("[data-servicos]").innerHTML = serv === "cir" ? "<h2>Cirurgias e procedimentos</h2>" + porArea(D.cirurgias, "cir") : serv === "exa" ? porArea(D.exames, "exame")
-      : '<ul class="grupo">' + D.especialidades.map(function (e) { return linhaEsp(e); }).join("") + "</ul>";
+      : '<ul class="grupo em-colunas">' + D.especialidades.map(function (e) { return linhaEsp(e); }).join("") + sobra(D.especialidades.length) + "</ul>";
     $$("[data-serv]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.serv === serv)); });
   }
 
@@ -274,6 +300,7 @@
       html = aba === "medicos"
         ? D.medicos.slice().sort(function (a, b) { return semTitulo(a.nome).localeCompare(semTitulo(b.nome), "pt"); }).map(linhaMed).join("")
         : D.especialidades.map(function (e) { return linhaEsp(e); }).join("");
+      html += sobra(aba === "medicos" ? D.medicos.length : D.especialidades.length);
     } else {
       var nomes = D.especialidades.map(function (e) { return { e: e, n: semelhanca(e.nome, t) }; })
         .filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; });
@@ -316,7 +343,7 @@
   function fotoDe(nome) { return $("#tela-" + nome + " .capa-foto"); }
   function marcaBarra() {
     $$(".barra [data-ir]").forEach(function (b) {
-      if (b.dataset.ir === (pagina(atual) ? "inicio" : atual)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      if (b.dataset.ir === (pagina(atual) ? "inicio" : atual === "medico" ? "buscar" : atual)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
   }
   function ir(nome, semHistorico, img, semAnimar) {
@@ -344,6 +371,7 @@
       marcaBarra();
       window.scrollTo(0, entra ? 0 : rolagem[nome] || 0);
       tom();
+      if (window.cdMedicos) window.cdMedicos.tela(nome);
       if (entra) $("#tela-" + nome + " .pagina-voltar").focus({ preventScroll: true });
       else if (sai) slide.parentNode.focus({ preventScroll: true });
     }, function () { return entra ? fotoDe(nome) : naTela(slide) ? slide : null; }, slide);
@@ -382,28 +410,42 @@
      no fim da fila deixam a volta seguir para a frente: chegou numa cópia, a fila pula para o slide de verdade. A do terceiro
      fica fora da rolagem, antes do primeiro, só para a ponta dele aparecer (app.css): assim nada muda na tela na hora do pulo.
      Dedo no slide, página rolada, janela aberta ou outra tela: a contagem zera e espera */
-  var slides = $("[data-slides]"), bolinhas = $$("[data-bolinhas] i"), TOTAL = bolinhas.length, segura = false, tempo = 0, assenta = null;
+  var slides = $("[data-slides]"), reais = [].slice.call(slides.children), bolinhas = $$("[data-bolinhas] i"), TOTAL = reais.length;
+  var antesDele = 0, segura = false, tempo = 0, assenta = null; // antesDele: quantas cópias vêm antes do primeiro
   var TECLADO = window.CSS && CSS.supports && CSS.supports("selector(:focus-visible)"); // iPhone antigo não conhece, e daria erro
-  [0, 1, 2].forEach(function (n) {
-    var copia = slides.children[n].cloneNode(true);
-    copia.setAttribute("aria-hidden", "true");
-    copia.setAttribute("data-copia", n + 1);
-    copia.firstElementChild.setAttribute("tabindex", "-1");
-    slides.appendChild(copia);
-  });
+  function montaSlides() { // celular: 1 2 3 [1] [2], com a ponta do 3 fora da rolagem (app.css). Computador: [3] 1 2 3 [1] [2]
+    $$("[data-copia]", slides).forEach(function (li) { li.remove(); });
+    function copia(li, lugar, qual) {
+      var c = li.cloneNode(true);
+      c.setAttribute("aria-hidden", "true");
+      c.setAttribute("data-copia", qual);
+      c.firstElementChild.setAttribute("tabindex", "-1");
+      slides.insertBefore(c, lugar);
+    }
+    antesDele = PC.matches ? 1 : 0;
+    copia(reais[0], null, "1");
+    copia(reais[1], null, "2");
+    if (antesDele) copia(reais[TOTAL - 1], reais[0], "antes"); else copia(reais[TOTAL - 1], null, "3");
+  }
+  montaSlides();
   function passoSlide() { return slides.children[1].offsetLeft - slides.children[0].offsetLeft; }
-  function ondeSlide() { return passoSlide() ? Math.round(slides.scrollLeft / passoSlide()) : 0; }
+  function ondeSlide() { return passoSlide() ? Math.round(slides.scrollLeft / passoSlide()) - antesDele : 0; }
+  function vaiSlide(n, jeito) { slides.scrollTo({ left: passoSlide() * (n + antesDele), behavior: jeito }); }
   function voltaAoPrimeiro() {
     var n = ondeSlide();
-    if (!segura && n >= TOTAL) slides.scrollTo({ left: passoSlide() * (n - TOTAL), behavior: "instant" });
+    if (!segura && (n >= TOTAL || n < 0)) vaiSlide((n + TOTAL) % TOTAL, "instant");
   }
   slides.addEventListener("scroll", function () {
     if (!passoSlide()) return; // início escondido
-    var n = ondeSlide() % TOTAL;
+    var n = (ondeSlide() + TOTAL) % TOTAL;
     bolinhas.forEach(function (b, i) { b.classList.toggle("ativa", i === n); });
     clearTimeout(assenta);
     assenta = setTimeout(voltaAoPrimeiro, 140);
   }, { passive: true });
+  // no computador a fila começa uma casa para dentro; mudou a janela, o slide aberto continua no meio
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    if (PC.matches && passoSlide()) vaiSlide(bolinhas.findIndex(function (b) { return b.classList.contains("ativa"); }), "instant");
+  }).observe(slides);
   slides.addEventListener("touchstart", function () { segura = true; tempo = 0; }, { passive: true });
   ["touchend", "touchcancel"].forEach(function (ev) {
     slides.addEventListener(ev, function (e) {
@@ -416,25 +458,31 @@
   // a fila andou no instante do toque: vale o slide que a pessoa estava vendo
   var saiu = null, quando = 0;
   slides.addEventListener("click", function (e) {
-    var b = e.target.closest(".banner"), certo = saiu;
+    var b = e.target.closest(".banner"), certo = saiu, n = b && [].indexOf.call(slides.children, b.parentNode) - antesDele;
     saiu = null;
+    if (b && PC.matches && n !== ondeSlide()) { // clicou na ponta do vizinho: ele vem para o meio
+      e.preventDefault();
+      e.stopPropagation();
+      return vaiSlide(n, "smooth");
+    }
     if (!certo || !b || b === certo || Date.now() - quando > 600) return;
     e.preventDefault();
     e.stopPropagation();
     certo.click();
   }, true);
-  function passaSlide() {
+  function passaSlide(casas) {
     voltaAoPrimeiro();
     var n = ondeSlide();
-    saiu = slides.querySelectorAll(".banner")[n % TOTAL];
+    saiu = PC.matches ? null : $(".banner", reais[n % TOTAL]);
     quando = Date.now();
-    slides.scrollTo({ left: passoSlide() * (n + 1), behavior: "smooth" });
+    vaiSlide(n + casas, "smooth");
   }
+  $$("[data-passa]").forEach(function (b) { b.addEventListener("click", function () { tempo = 0; passaSlide(+b.dataset.passa); }); });
   if (!QUIETO.matches) setInterval(function () {
     var parado = segura || document.hidden || atual !== "inicio" || raiz.classList.contains("trava") || raiz.classList.contains("agendando") ||
-      slides.getBoundingClientRect().bottom < 90 || (TECLADO && $(":focus-visible", slides));
+      slides.getBoundingClientRect().bottom < 90 || (TECLADO && $(":focus-visible", slides)) || (PC.matches && $(".slides:hover"));
     tempo = parado ? 0 : tempo + 200;
-    if (tempo >= 4000) { tempo = 0; passaSlide(); }
+    if (tempo >= 4000) { tempo = 0; passaSlide(1); }
   }, 200);
 
   /* ------------------------------------------------------------ tela cheia de médico e de unidade
@@ -442,6 +490,7 @@
      e o nome do médico não aparece na URL. */
 
   var capa = $("#capa"), rola = $("[data-capa]"), quem = "", origemCapa = null, imgOrigem = null;
+  capa.addEventListener("click", function (e) { if (e.target === capa) $("[data-voltar]").click(); }); // no computador, clicou fora da janela
   function play(h, i, t, extra) { return '<a class="play"' + link(h) + (extra || "") + '><span class="play-bola">' + ico(i) + "</span>" + t + "</a>"; }
   function linhaZap(h, t) { return '<a class="linha-cartao"' + link(h) + '><span class="bola zap">' + ico("zap") + "</span><span>" + t + "<strong>WhatsApp <span>" + NUMERO + "</span></strong></span></a>"; }
   var DESCE = '<button type="button" class="desce" data-desce>Ver mais' + ico("baixo") + "</button>";
@@ -466,6 +515,7 @@
     return '<div class="capa-topo"><div class="capa-foto capa-lugar"><img src="/img/' + u.foto + '.webp" alt="" style="object-position:' + u.capa + '"></div>' +
       '<div class="capa-texto"><h1 id="capa-t">' + u.nome + '</h1><p class="meta"><span>' + u.curta + "</span><span>8h às 18h</span></p>" +
       play(u.rota, "rota", "Traçar rota") + DESCE + '</div></div><div class="capa-corpo"><h2>Como falar e chegar</h2><p>' + u.rua + ", " + u.bairro + ".<br>" + u.hora + ".</p>" +
+      (u.rota2 ? '<a class="linha-cartao"' + link(u.rota2) + '><span class="bola">' + ico("rota") + "</span><span>Entrada pela Avenida Treze<strong>Rota até a Portaria 2</strong></span></a>" : "") +
       linhaZap(u.zap, "Fale com a unidade") +
       (u.dentro.length ? '<h2>Por dentro</h2><ul class="fila album">' + u.dentro.map(function (f) { return '<li><img src="/img/' + f + '.webp" alt="" loading="lazy"></li>'; }).join("") +
         '</ul><a class="linha-cartao" href="/passeio/"><span class="bola">' + ico("cubo") + "</span><span>Conheça antes de vir<strong>Passeio em 3D</strong></span></a>" : "") + "</div>";
@@ -513,6 +563,7 @@
   function abreCapa(id, img, semHistorico) {
     var fechada = capa.hidden, p = id.split(":");
     if (p[0] === "m" && !conhecidos[p[1]]) return; // médico do histórico que não está mais na lista
+    if (p[0] === "m" && PC.matches && window.cdMedicos) return window.cdMedicos.abre(p[1], p[2], img, semHistorico); // no computador, a página dele
     if (fechada) { origemCapa = document.activeElement; imgOrigem = img; }
     if (!semHistorico) history.pushState({ tela: atual, folha: folhaAberta(), capa: id }, "");
     transforma(fechada && naTela(img) ? img : null, function () {
@@ -575,6 +626,7 @@
   function folhaEsp(nome) {
     var e = especialidade(nome), m = medicosDe(nome);
     if (!e) return;
+    if (PC.matches && window.cdMedicos) return window.cdMedicos.escolhe(nome); // no computador, a lista de quem atende, com os horários
     abre('<h2 id="folha-t">' + esc(e.nome) + "</h2>" + (e.texto ? "<p>" + e.texto + "</p>" : "") + (m.length
       ? '<h3>Quem atende</h3><ul class="gente">' + m.map(function (d) { return rosto(d, d.cidades.join(" e "), nome); }).join("") + "</ul>"
       : "<p>Essa especialidade é marcada pelo WhatsApp.</p>") + ctaAgendar(nome));
@@ -673,6 +725,7 @@
     e.preventDefault();
     if (t.dataset.aba) { aba = t.dataset.aba; q.value = ""; mostra(); }
     ir(t.dataset.ir, false, t.matches(".banner") && $("img", t));
+    if (t.dataset.ir === "buscar" && window.cdMedicos) window.cdMedicos.tudo();
   });
   // a foto grande começa a baixar já no toque
   document.addEventListener("pointerdown", function (e) {
@@ -691,11 +744,39 @@
     if (s.capa) { if (s.capa !== quem) abreCapa(s.capa, null, true); return; }
     fechaCapa(e.hasUAVisualTransition); // no gesto de voltar o próprio celular já anima
     if (!s.folha) fecha(true);
+    if (window.cdMedicos) window.cdMedicos.estado(s);
     ir(cdTela(), true, null, e.hasUAVisualTransition);
   });
 
+  /* ------------------------------------------------------------ mudou de celular para tela grande, ou o contrário: refaz o que muda */
+
+  function refazListas() { desenhaExames(); mostraServicos(); mostra(); }
+  if (PC.addEventListener) { // iPhone antigo não tem
+    PC.addEventListener("change", function () { refazListas(); montaSlides(); if (window.cdMedicos) window.cdMedicos.mudou(); });
+    LARGO.addEventListener("change", refazListas);
+  }
+
   /* ------------------------------------------------------------ começo */
 
+  // o que o medicos.js usa daqui
+  window.cdApp = {
+    $: $, $$: $$, esc: esc, limpa: limpa, ico: ico, link: link, chave: chave, areaCurta: areaCurta, cara: cara, rosto: rosto, marca: marca,
+    fotoGrande: fotoGrande, fotoPequena: fotoPequena, medicosDe: medicosDe, especialidade: especialidade, nomeNoSite: nomeNoSite, conhecidos: conhecidos,
+    D: D, UNIDADES: UNIDADES, CONVENIOS: CONVENIOS, NA_AGENDA: NA_AGENDA, ZAP: ZAP, ZAP_AGENDAR: ZAP_AGENDAR, PC: PC, LARGO: LARGO, QUIETO: QUIETO,
+    api: /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? "http://127.0.0.1:3100/api/" : raiz.getAttribute("data-agenda-api"),
+    enderecos: ENDERECOS, ir: ir, transforma: transforma, naTela: naTela,
+    atual: function () { return atual; },
+    guardaRolagem: function () { rolagem[atual] = window.scrollY; },
+    poeTela: function (nome, y) { // troca a tela sem passar pelo ir()
+      atual = nome;
+      raiz.dataset.tela = nome;
+      raiz.classList.remove("fundo", "sem-entrada");
+      document.title = TITULOS[nome];
+      marcaBarra();
+      window.scrollTo(0, y);
+      tom();
+    },
+  };
   raiz.dataset.tela = atual;
   marcaBarra();
   if (location.hash === "#medicos") aba = "medicos"; // o "Ver todos" do Meus agendamentos
@@ -715,7 +796,7 @@
   window.addEventListener("load", function () {
     setTimeout(function () {
       if (navigator.connection && navigator.connection.saveData) return;
-      $$("#tela-exames img, .slides img, .tela-foto .capa-foto img").forEach(function (i) { i.loading = "eager"; });
+      $$("#tela-exames img, .slides img" + (PC.matches ? "" : ", .tela-foto .capa-foto img")).forEach(function (i) { i.loading = "eager"; });
     }, 1000);
   });
 })();

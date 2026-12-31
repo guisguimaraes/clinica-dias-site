@@ -28,7 +28,7 @@ h2 { font-size: 1.24rem; font-weight: 600; line-height: 1.2; letter-spacing: -.0
 .bolinhas { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
 .bolinhas i { width: 6px; height: 6px; border-radius: 9px; background: #C2CCD6; }
 .bolinhas .ativa { width: 20px; background: var(--petroleo-fundo); }
-.slides + .linha-titulo { margin-top: 18px; }
+.slides + .linha-titulo, .slides + .so-pc + .linha-titulo { margin-top: 18px; }
 .banner { position: relative; display: block; width: 100%; height: 198px; border-radius: 30px; overflow: hidden; color: #fff; text-align: left; isolation: isolate; background: #3D7484; }
 .banner img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
 .banner-texto { position: absolute; left: 22px; top: 24px; font-size: min(1.82rem, 30px); font-weight: 600; line-height: 1.04; letter-spacing: -.02em; }
@@ -237,7 +237,7 @@ html.vt-pagina .aberto .banner-texto { view-transition-name: banner-texto; } htm
 
 /* telas estreitas e baixas */
 /* tela baixa (iPhone com a barra do navegador): os médicos cabem inteiros antes do botão Agendar */
-@media (max-height: 740px) { .slides { margin-top: 6px; } .banner { height: 172px; } .bolinhas { margin-top: 8px; } .banner-texto { top: 18px; } .banner-botao { bottom: 16px; } .linha-titulo { margin: 15px 0 3px; } .slides + .linha-titulo { margin-top: 13px; } .marca-c { height: 58px; } [data-marcas]:empty { height: 94px; } }
+@media (max-height: 740px) { .slides { margin-top: 6px; } .banner { height: 172px; } .bolinhas { margin-top: 8px; } .banner-texto { top: 18px; } .banner-botao { bottom: 16px; } .linha-titulo { margin: 15px 0 3px; } .slides + .linha-titulo, .slides + .so-pc + .linha-titulo { margin-top: 13px; } .marca-c { height: 58px; } [data-marcas]:empty { height: 94px; } }
 @media (max-width: 374px) { .banner { height: 172px; } .banner-texto { font-size: min(1.62rem, 26px); left: 18px; } button.banner .banner-texto { font-size: min(1.38rem, 22.1px); } .banner-botao { left: 18px; bottom: 18px; padding: 0 16px; font-size: 1rem; } .marca-c { width: 98px; } .filme { width: 176px; } .filme-largo { width: 250px; } }
 @media (max-width: 355px) { li:first-child > .banner img, [data-copia="1"] > .banner img { object-position: 88% 50%; } .banner-botao { padding: 0 14px; } } /* o botão não encosta na manga */
 @media (max-width: 335px) { li:first-child > .banner img, [data-copia="1"] > .banner img { object-position: 82% 50%; } li:first-child > .banner .banner-botao, [data-copia="1"] > .banner .banner-botao { padding: 0 13px; font-size: .95rem; } .banner-texto { font-size: min(1.5rem, 24px); } button.banner .banner-texto { font-size: min(1.24rem, 20px); } .abas button { font-size: .95rem; } .cartao-cf { grid-template-columns: 82px 1fr auto; gap: 12px; padding-left: 16px; } .cartao-cf img { width: 82px; } }
